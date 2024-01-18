@@ -1,0 +1,27 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34408.163
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TireWarehouse", "TireWarehouse.csproj", "{6447F2AF-2615-4F9D-B94C-F50D730793A6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6447F2AF-2615-4F9D-B94C-F50D730793A6}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E6389A1D-26A9-45F8-A0DA-EF2551664C65}
+	EndGlobalSection
+EndGlobal
