@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TireWarehouse.Pages.AddUsedTires"
+             Title="AddUsedTires">
+    <StackLayout>
+        <StackLayout Margin="10">
+            <Entry x:Name="EnteryTitle" Placeholder="Title"/>
+            <Entry x:Name="EnteryModel" Placeholder="Model"/>
+            <Entry x:Name="EnteryPrice" Placeholder="Price"/>
+            <StackLayout HorizontalOptions="CenterAndExpand" Orientation="Horizontal">
+                <Picker x:Name="PickerWight" Title="Wight" SelectedIndexChanged="PickerWight_SelectedIndexChanged"/>
+                <Picker x:Name="PickerHeight" Title="Hight" SelectedIndexChanged="PickerHeight_SelectedIndexChanged"/>
+                <Label Text="/R" FontSize="Title"/>
+                <Picker x:Name="PickerDiametr" Title="Diametr" SelectedIndexChanged="PickerDiametr_SelectedIndexChanged"/>
+            </StackLayout>
+            <Entry x:Name="EnterySerialNumber" Placeholder="Serial number"/>
+            <Entry x:Name="EnteryDOT" Placeholder="DOT"/>
+            <Entry x:Name="EnteryResidualTreadDepth" Placeholder="RTD"/>
+            <StackLayout>
+                <Label Text="Tread         Side             DOT           SerialNumder"/>
+                <StackLayout Orientation="Horizontal" >
+                    <ImageButton x:Name="ButtonTread" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonTread"/>
+                    <ImageButton x:Name="ButtonSide" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonSide"/>
+                    <ImageButton x:Name="ButtonDOT" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonDOT"/>
+                    <ImageButton x:Name="ButtonSerialNumber" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonSerialNumber"/>
+                </StackLayout>
+                <Label Text="Repeirs"/>
+                <StackLayout Orientation="Horizontal">
+                    <ImageButton x:Name="ButtonRepeir1" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonRepeir1"/>
+                    <ImageButton x:Name="ButtonRepeir2" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonRepeir2"/>
+                    <ImageButton x:Name="ButtonRepeir3" Source="@Resources/Images/camera360.png" WidthRequest="60" HeightRequest="60" Aspect="AspectFill" Clicked="TakePhotoAsyncAndSave" CommandParameter="ButtonRepeir3"/>
+                </StackLayout>
+            </StackLayout>
+            <StackLayout>
+                <Editor x:Name="EditorDescription" HorizontalOptions="FillAndExpand" Text="Descriptios"/>
+            </StackLayout>
+        </StackLayout>
+        <StackLayout VerticalOptions="EndAndExpand">
+            <Button x:Name="Saved" Text="Save" HorizontalOptions="FillAndExpand" Clicked="Save_Clicked"/>
+        </StackLayout>
+    </StackLayout>
+</ContentPage>
