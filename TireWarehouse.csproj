@@ -56,10 +56,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Remove="Resources\Images\camera.png" />
-	  <None Remove="Resources\Images\camera1.png" />
+	  <None Remove="Platforms\Android\Resources\logo_parsing.png" />
+	  <None Remove="Platforms\Android\Resources\drawable\logo_android.png" />
 	  <None Remove="Resources\Images\camera360.png" />
+	  <None Remove="Resources\Images\Logo.svg" />
 	  <None Remove="Resources\Images\logo_parsing.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiImage Include="Platforms\Android\Resources\drawable\logo_android.png" />
 	</ItemGroup>
 
 	<ItemGroup>

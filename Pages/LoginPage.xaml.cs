@@ -103,12 +103,19 @@ namespace TireWarehouse.Pages
 
         private void EnteryLogin_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            _login = EnteryLogin.Text;
+            if (EnteryLogin != null)
+            {
+                _login = EnteryLogin.Text;
+            }
         }
         private void EnteryPassword_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            _password = EnteryPassword.Text;
+            if (EnteryPassword != null)
+            {
+                _password = EnteryPassword.Text;
+            }
         }
+
 
         private async void RegistrationLabel_TappedAsync()
         {
