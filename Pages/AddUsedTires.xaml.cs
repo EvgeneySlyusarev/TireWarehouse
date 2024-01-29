@@ -1,5 +1,5 @@
-using DB_ConectServis;
 using SQLite;
+using TireWarehouse.DB_ConectServis;
 
 namespace TireWarehouse.Pages
 {
@@ -71,14 +71,14 @@ namespace TireWarehouse.Pages
 
         private void BD_AddItem()
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
-            sQLiteConnectDBTires.BeginTransaction(); // Начало транзакции
+            using SQLiteConnection Connection = new SQLiteConnection(DB_Conekt.GetDatabasePath());
+            Connection.BeginTransaction(); // Начало транзакции
 
             try
             {
-                if (!TableExists(sQLiteConnectDBTires, "Product"))
+                if (!TableExists(Connection, "Product"))
                 {
-                    _ = sQLiteConnectDBTires.CreateTable<Product>();
+                    _ = Connection.CreateTable<Product>();
                 }
                 Product newItem = new()
                 {
@@ -100,18 +100,18 @@ namespace TireWarehouse.Pages
                     ImageRepair2 = buttonData["ButtonRepeir2"],
                     ImageRepair3 = buttonData["ButtonRepeir3"]
                 };
-                _ = sQLiteConnectDBTires.Insert(newItem);
+                _ = Connection.Insert(newItem);
 
-                sQLiteConnectDBTires.Commit();
+                Connection.Commit();
             }
             catch (Exception)
             {
-                sQLiteConnectDBTires.Rollback();
+                Connection.Rollback();
                 throw;
             }
             finally
             {
-                sQLiteConnectDBTires.Close();
+                Connection.Close();
             }
         }
 

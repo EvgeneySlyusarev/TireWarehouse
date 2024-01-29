@@ -1,27 +1,29 @@
-﻿
-namespace TireWarehouse
+﻿using SQLite;
+
+namespace TireWarehouse.DB_ConectServis
 {
     public class Product
     {
+        [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
-        public string TitleTires { get; set; }
-        public string ModelTires { get; set; }
-        public decimal PriseUsedTires { get; set; }
-        public string WidthTires { get; set; }
-        public string HeightTires { get; set; }
-        public string DiametrTires { get; set; }
-        public string SerialNumber { get; set; }
-        public string DOT { get; set; }
-        public string ResidualTreadDepth { get; set; }
-        public string ImageTread { get; set; }
-        public string ImageSide { get; set; }
-        public string ImageDOT { get; set; }
-        public string ImageSerialNumber { get; set; }
-        public string ImageRepeir1 { get; set; }
-        public string ImageRepair2 { get; set; }
-        public string ImageRepair3 { get; set; }
-        public string Description { get; set; }
+        public string? TitleTires { get; set; }
+        public string? ModelTires { get; set; }
+        public decimal? PriseUsedTires { get; set; }
+        public string? WidthTires { get; set; }
+        public string? HeightTires { get; set; }
+        public string? DiametrTires { get; set; }
+        public string? SerialNumber { get; set; }
+        public string? DOT { get; set; }
+        public string? ResidualTreadDepth { get; set; }
+        public string? ImageTread { get; set; }
+        public string? ImageSide { get; set; }
+        public string? ImageDOT { get; set; }
+        public string? ImageSerialNumber { get; set; }
+        public string? ImageRepeir1 { get; set; }
+        public string? ImageRepair2 { get; set; }
+        public string? ImageRepair3 { get; set; }
+        public string? Description { get; set; }
 
         public Product(string titleTires, string modelTires, decimal priseUsedTires, string widthTires,
                          string heightTires, string diametrTires, string serialNumber, string DOT, string residualTreadDepth,

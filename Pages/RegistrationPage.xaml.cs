@@ -1,11 +1,7 @@
-using DB_ConectServis;
 using SQLite;
-using System;
-using System.IO;
-using System.Linq;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+using TireWarehouse.DB_ConectServis;
 
 namespace TireWarehouse.Pages
 {
@@ -17,11 +13,11 @@ namespace TireWarehouse.Pages
             InitializeComponent();
         }
 
-        private string? _firstName = null;
-        private string? _secondName = null;
-        private string? _login = null;
-        private string? _password = null;
-        private string? _repeatPassword = null;
+        private string? _firstName = string.Empty;
+        private string? _secondName = string.Empty;
+        private string? _login = string.Empty;
+        private string? _password = string.Empty;
+        private string? _repeatPassword = string.Empty;
 
         private static async Task<bool> UserTableFindAndCreate(string login)
         {
@@ -31,7 +27,7 @@ namespace TireWarehouse.Pages
                 if (!File.Exists(databasePath))
                 {
                     using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath);
-                    _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<DB_ConectServis.User>());
+                    _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<User>());
                 }
 
                 using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
@@ -39,11 +35,11 @@ namespace TireWarehouse.Pages
                     List<SQLiteConnection.ColumnInfo> tableInfo = sQLiteConnectDBTires.GetTableInfo("User");
                     if (tableInfo.Count == 0)
                     {
-                        _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<DB_ConectServis.User>());
+                        _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<User>());
                     }
 
-                    DB_ConectServis.User existingUser = await Task.Run(() =>
-                        sQLiteConnectDBTires.Table<DB_ConectServis.User>().FirstOrDefault(u => u.Login == login));
+                    User existingUser = await Task.Run(() =>
+                        sQLiteConnectDBTires.Table<User>().FirstOrDefault(u => u.Login == login));
 
                     return existingUser != null;
                 }
@@ -60,7 +56,7 @@ namespace TireWarehouse.Pages
         {
             if (!ValidLogin())
             {
-                EnteryLogin.Text = null;
+                EnteryLogin.Text = string.Empty;
                 //EnteryLogin.BackgroundColor = Color.Pink;
                 _ = DisplayAlert("Error", "Login must be a valid email address", "OK");
                 return;
@@ -68,13 +64,13 @@ namespace TireWarehouse.Pages
             if (!ValidPassword())
             {
                 //EnteryPassword.BackgroundColor = Color.Pink;
-                EnteryPassword.Text = null;
+                EnteryPassword.Text = string.Empty;
                 _ = DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
                 return;
             }
             if (UserIsRegistered())
             {
-                EnteryLogin.Text = null;
+                EnteryLogin.Text = string.Empty;
                 //EnteryPassword.BackgroundColor = Color.Pink;
                 await DisplayAlert("Error", "A user with this login exists", "OK");
                 return;
@@ -94,8 +90,8 @@ namespace TireWarehouse.Pages
                 {
                     using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath()))
                     {
-                        _ = sQLiteConnectDBTires.CreateTable<DB_ConectServis.User>();
-                        DB_ConectServis.User newUser = new DB_ConectServis.User(_firstName, _secondName, _login, _password);
+                        _ = sQLiteConnectDBTires.CreateTable<User>();
+                        User newUser = new User(_firstName, _secondName, _login, _password);
                         _ = sQLiteConnectDBTires.Insert(newUser);
                     }
 
@@ -132,7 +128,6 @@ namespace TireWarehouse.Pages
                 return false;
             }
         }
-
         private static bool IsEmailValid(string email)
         {
             try
@@ -169,7 +164,7 @@ namespace TireWarehouse.Pages
         private bool UserIsRegistered()
         {
             using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
-            TableQuery<DB_ConectServis.User> filteredUser = from item in sQLiteConnectDBTires.Table<DB_ConectServis.User>()
+            TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
                                             where item.Login == _login
                                             select item;
             return filteredUser.Any();
@@ -192,8 +187,8 @@ namespace TireWarehouse.Pages
         {
             //EnteryPassword.BackgroundColor = Color.Red;
             //EnteryRepeatPassword.BackgroundColor = Color.Red;
-            _password = null;
-            _repeatPassword = null;
+            _password = string.Empty;
+            _repeatPassword = string.Empty;
         }
 
         private void EnteryFirstName_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -217,10 +212,10 @@ namespace TireWarehouse.Pages
             _repeatPassword = EnteryRepeatPassword.Text;
         }
 
-        private void FolderImage_Clicked(object sender, EventArgs e)
-        {
-            // _ = DependencyService.Get<IFilePickerService>().OpenFilePicker();
-        }
+        //private void FolderImage_Clicked(object sender, EventArgs e)
+        //{
+        //    // _ = DependencyService.Get<IFilePickerService>().OpenFilePicker();
+        //}
 
         //private void FolderDB_Clicked(object sender, EventArgs e)
         //{

@@ -1,7 +1,7 @@
-using DB_ConectServis;
 using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using TireWarehouse.DB_ConectServis;
 
 namespace TireWarehouse.Pages;
 
@@ -18,64 +18,8 @@ public partial class FindUsedTires : ContentPage
         PickerWight.ItemsSource = _weightTire_array;
         PickerHeight.ItemsSource = _hightTire_array;
         PickerDiametr.ItemsSource = _diametrTire_array;
-
-        InitializePageAsync();
-    }
-
-    private async void InitializePageAsync()
-    {
         _products = new ObservableCollection<Product>();
         ProductsCollectionView.ItemsSource = _products;
-
-        await LoadAllProductsAsync();
-    }
-
-    private async Task LoadAllProductsAsync()
-    {
-        string databasePath = DB_Conekt.GetDatabasePath();
-        try
-        {
-            if (!File.Exists(databasePath))
-            {
-                using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
-                {
-                    _ = sQLiteConnectDBTires.CreateTable<Product>();
-                }
-
-                await DisplayAlert("Notification", "The database has been created.", "OK");
-                return;
-            }
-
-            using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
-            {
-                List<SQLiteConnection.ColumnInfo> tableInfo = sQLiteConnectDBTires.GetTableInfo("Product");
-
-                if (tableInfo.Count == 0)
-                {
-                    _ = sQLiteConnectDBTires.CreateTable<Product>();
-
-                    await DisplayAlert("Notification", "The 'Product' table has been created.", "OK");
-                    return;
-                }
-
-                List<Product> items = sQLiteConnectDBTires.Table<Product>().ToList();
-
-                if (items.Count == 0)
-                {
-                    await DisplayAlert("Notification", "The 'Product' table does not contain any items.", "OK");
-                    return;
-                }
-
-                foreach (Product item in items)
-                {
-                    _products.Add(item);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Error", $"An error occurred while working with the database: {ex.Message}", "OK");
-        }
     }
 
     private ObservableCollection<Product> GetFindTiresSizeFromDatabase()
@@ -130,7 +74,7 @@ public partial class FindUsedTires : ContentPage
     }
 
 
-    private readonly string[] _weightTire_array = new string[]
+    private static readonly string[] _weightTire_array = new string[]
    {
             "205",
             "215",
@@ -149,7 +93,7 @@ public partial class FindUsedTires : ContentPage
             "435",
             "445"
    };
-    private readonly string[] _hightTire_array = new string[]
+    private static readonly string[] _hightTire_array = new string[]
     {
             "45",
             "50",
@@ -162,7 +106,7 @@ public partial class FindUsedTires : ContentPage
             "90",
             "00"
     };
-    private readonly string[] _diametrTire_array = new string[]
+    private static readonly string[] _diametrTire_array = new string[]
     {
             "17,5",
             "19,5",
@@ -171,10 +115,10 @@ public partial class FindUsedTires : ContentPage
             "24"
     };
 
-    private string _wigthTires = "---";
-    private string _higthTires = "--";
-    private string _diametrTires = "--,-";
-    
+    private string _wigthTires = _weightTire_array[0];
+    private string _higthTires = _hightTire_array[0];
+    private string _diametrTires = _diametrTire_array[0];
+
 
     private async void ButtonMorePhoto_Clicked(object sender, EventArgs e)
     {
@@ -275,7 +219,7 @@ public partial class FindUsedTires : ContentPage
             bool result = await DisplayAlert("Add to basket: - ", $"{product.TitleTires} {product.ModelTires} {product.WidthTires} {product.HeightTires}{"/"} {product.DiametrTires} ?", "Yes", "No");
             if (result)
             {
-                TiresForShipment.Instance.selectedProducts.Add(product);
+                TiresForShipment.Instance?.selectedProducts.Add(product);
                 _ = _products.Remove(product);
             }
         }

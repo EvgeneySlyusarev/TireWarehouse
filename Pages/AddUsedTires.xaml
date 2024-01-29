@@ -33,7 +33,7 @@
                 </StackLayout>
             </StackLayout>
             <StackLayout>
-                <Editor x:Name="EditorDescription" HorizontalOptions="FillAndExpand" Text="Descriptios"/>
+                <Editor x:Name="EditorDescription" HorizontalOptions="FillAndExpand" Text="Descriptions"/>
             </StackLayout>
         </StackLayout>
         <StackLayout VerticalOptions="EndAndExpand">

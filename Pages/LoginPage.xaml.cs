@@ -1,4 +1,3 @@
-using DB_ConectServis;
 using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
@@ -19,9 +18,14 @@ namespace TireWarehouse.Pages
             BindingContext = this;
         }
 
-        private void ButtonLogin_Clicked(object sender, System.EventArgs e)
+        private void ButtonLogin_Clicked(object sender, EventArgs e)
         {
             OnBackButtonPressedEventHandler();
+            var currentApp = Application.Current;
+            if (currentApp is not null and App)
+            {
+                ((App)currentApp).NavigateToMainPage();
+            }
         }
 
         private bool ValidLogin()
@@ -142,7 +146,6 @@ namespace TireWarehouse.Pages
                 await DisplayAlert("Error", "The user does not exist or the username and password are incorrect.", "OK");
                 return;
             }
-            _ = await Navigation.PopModalAsync();
         }
     }    
 }

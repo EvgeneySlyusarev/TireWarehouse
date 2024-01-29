@@ -7,6 +7,10 @@ namespace TireWarehouse
         public App()
         {
             InitializeComponent();
+            MainPage = new LoginPage();
+        }
+        public void NavigateToMainPage()
+        {
             MainPage = new MainPage();
         }
     }
