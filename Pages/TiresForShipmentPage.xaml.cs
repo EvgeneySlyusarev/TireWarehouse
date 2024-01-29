@@ -26,7 +26,7 @@ namespace TireWarehouse.Pages
         {
             if (sender is Button button && button.CommandParameter is Product product)
             {
-                FindUsedTires.Instance._products.Add(product);
+                FindUsedTires.Instance?._products.Add(product);
                 _ = selectedProducts.Remove(product);
 
             }
@@ -42,13 +42,20 @@ namespace TireWarehouse.Pages
 
                     try
                     {
-                        DeletingFilesFromMemoryProgramy(product.ImageTread);
-                        DeletingFilesFromMemoryProgramy(product.ImageSide);
-                        DeletingFilesFromMemoryProgramy(product.ImageSerialNumber);
-                        DeletingFilesFromMemoryProgramy(product.DOT);
-                        DeletingFilesFromMemoryProgramy(product.ImageRepeir1);
-                        DeletingFilesFromMemoryProgramy(product.ImageRepair2);
-                        DeletingFilesFromMemoryProgramy(product.ImageRepair3);
+                        if (product.ImageTread != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageTread);
+                        if (product.ImageSide != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageSide);
+                        if (product.ImageSerialNumber != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageSerialNumber);
+                        if (product.DOT != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.DOT);
+                        if (product.ImageRepeir1 != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepeir1);
+                        if (product.ImageRepair2 != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair2);
+                        if (product.ImageRepair3 != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair3);
 
                         _ = sQLiteConnectDBTires.Delete<Product>(product.Id);
 
@@ -73,8 +80,29 @@ namespace TireWarehouse.Pages
                 sQLiteConnectDBTires.Close();
             }
         }
-        private void DeletingFilesFromMemoryProgramy(string filePathToDelete)
+        private async Task DeletingFilesFromMemoryProgramyAsync(string filePathToDelete)
         {
+            // Проверка и запрос разрешения на чтение из внешнего хранилища
+            if (await Permissions.CheckStatusAsync<Permissions.StorageRead>() == PermissionStatus.Granted)
+            {
+                var status = await Permissions.RequestAsync<Permissions.StorageRead>();
+                if (status != PermissionStatus.Granted)
+                {
+                    await DisplayAlert("No permission", "This action requires permission to read from external storage.", "OK");
+                    return;
+                }
+            }
+
+            // Проверка и запрос разрешения на запись во внешнее хранилище
+            if (await Permissions.CheckStatusAsync<Permissions.StorageWrite>() == PermissionStatus.Granted)
+            {
+                var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
+                if (status != PermissionStatus.Granted)
+                {
+                    await DisplayAlert("No permission", "This action requires permission to read from external storage.", "OK");
+                    return;
+                }
+            }
             if (File.Exists(filePathToDelete))
             {
                 try

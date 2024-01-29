@@ -31,6 +31,38 @@ namespace TireWarehouse.Pages
                 string buttonName = button.CommandParameter?.ToString();
                 try
                 {
+                    // Проверка и запрос разрешения на чтение из внешнего хранилища
+                    if (await Permissions.CheckStatusAsync<Permissions.StorageRead>() == PermissionStatus.Granted)
+                    {
+                        var status = await Permissions.RequestAsync<Permissions.StorageRead>();
+                        if (status != PermissionStatus.Granted)
+                        {
+                            await DisplayAlert("No permission", "This action requires permission to read from external storage.", "OK");
+                            return;
+                        }
+                    }
+
+                    // Проверка и запрос разрешения на запись во внешнее хранилище
+                    if (await Permissions.CheckStatusAsync<Permissions.StorageWrite>() == PermissionStatus.Granted)
+                    {
+                        var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
+                        if (status != PermissionStatus.Granted)
+                        {
+                            await DisplayAlert("No permission", "This action requires permission to read from external storage.", "OK");
+                            return;
+                        }
+                    }
+
+                    if (await Permissions.CheckStatusAsync<Permissions.Camera>() != PermissionStatus.Granted)
+                    {
+                        var cameraStatus = await Permissions.RequestAsync<Permissions.Camera>();
+                        if (cameraStatus != PermissionStatus.Granted)
+                        {
+                            await DisplayAlert("No permission", "Permission to use the camera is required to perform this action.", "OK");
+                            return;
+                        }
+                    }
+
                     FileResult fileResult = await MediaPicker.CapturePhotoAsync(new MediaPickerOptions());
 
                     if (fileResult != null)
