@@ -1,9 +1,13 @@
-namespace TireWarehouse.Pages;
 
-public partial class MainPage : TabbedPage
+
+namespace TireWarehouse.Pages
 {
-	public MainPage()
-	{
-		InitializeComponent();
-	}
+    public partial class MainPage : FlyoutPage
+    {
+        public MainPage()
+        {
+            InitializeComponent();
+        }
+    }
 }
+

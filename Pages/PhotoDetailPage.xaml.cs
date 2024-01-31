@@ -1,7 +1,3 @@
-using StoreKit;
-using System;
-using System.IO;
-using System.Threading.Tasks;
 using TireWarehouse.DB_ConectServis;
 
 namespace TireWarehouse.Pages

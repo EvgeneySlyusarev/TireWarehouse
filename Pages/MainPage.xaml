@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<FlyoutPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="TireWarehouse.Pages.MainPage"
-             xmlns:local="clr-namespace:TireWarehouse.Pages"
-             >
-    <TabbedPage.Children>
-        <local:AddUsedTires> </local:AddUsedTires>
-        <local:FindUsedTires> </local:FindUsedTires>
-        <local:TiresForShipment> </local:TiresForShipment>
-    </TabbedPage.Children>
-</TabbedPage>
+             xmlns:local="clr-namespace:TireWarehouse.Pages">
+
+    <!-- Боковое меню (Flyout) -->
+
+    <FlyoutPage.Flyout>
+        <local:SettingsPage Title="Setting"/>
+    </FlyoutPage.Flyout>
+    
+    <!-- Ваши вкладки (TabBar) внутри Detail -->
+    <FlyoutPage.Detail>
+        <TabbedPage>
+            <TabbedPage.Children>
+                <local:AddUsedTires Title="Add Tires" />
+                <local:FindUsedTires Title="Find Tires" />
+                <local:TiresForShipment Title="Tires for Shipment" />
+            </TabbedPage.Children>
+        </TabbedPage>
+    </FlyoutPage.Detail>
+</FlyoutPage>
+
+
+
+
+
+
+
