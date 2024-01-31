@@ -22,12 +22,20 @@ namespace TireWarehouse.Pages
         {
             OnBackButtonPressedEventHandler();
             var currentApp = Application.Current;
-            if (currentApp is not null and App)
+
+            if (IsValidLoginAndPassword())
             {
-                ((App)currentApp).NavigateToMainPage();
+                if (currentApp is not null and App)
+                {
+                    ((App)currentApp).NavigateToMainPage();
+                }
+            }
+            else
+            {
+                _ = DisplayAlert("Error", "Invalid login or password. Please check your credentials.", "OK");
             }
         }
-
+        
         private bool ValidLogin()
         {
             if (!string.IsNullOrEmpty(EnteryLogin.Text))
@@ -70,6 +78,10 @@ namespace TireWarehouse.Pages
                 //EnteryPassword.BackgroundColor = Color.Pink;
                 return false;
             }
+        }
+        private bool IsValidLoginAndPassword()
+        {
+            return ValidLogin() && ValidPassword() && IsUserAuthenticated();
         }
         private bool IsUserAuthenticated()
         {
@@ -137,15 +149,13 @@ namespace TireWarehouse.Pages
             if (!ValidLogin())
             {
                 EnteryLogin.Text = null;
-                //EnteryLogin.BackgroundColor = Color.Pink;
-                _ = DisplayAlert("Error", "Login must be a valid email address", "OK");
+                await DisplayAlert("Error", "Login must be a valid email address", "OK");
                 return;
             }
             if (!ValidPassword())
             {
-                //EnteryPassword.BackgroundColor = Color.Pink;
                 EnteryPassword.Text = null;
-                _ = DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
+                await DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
                 return;
             }
             if (!IsUserAuthenticated())

@@ -51,27 +51,23 @@ namespace TireWarehouse.Pages
             }
         }
 
-
         private async void Registration_Clicked(object sender, EventArgs e)
         {
             if (!ValidLogin())
             {
                 EnteryLogin.Text = string.Empty;
-                //EnteryLogin.BackgroundColor = Color.Pink;
-                _ = DisplayAlert("Error", "Login must be a valid email address", "OK");
+                await DisplayAlert("Error", "Login must be a valid email address", "OK");
                 return;
             }
             if (!ValidPassword())
             {
-                //EnteryPassword.BackgroundColor = Color.Pink;
                 EnteryPassword.Text = string.Empty;
-                _ = DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
+                await DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
                 return;
             }
             if (UserIsRegistered())
             {
                 EnteryLogin.Text = string.Empty;
-                //EnteryPassword.BackgroundColor = Color.Pink;
                 await DisplayAlert("Error", "A user with this login exists", "OK");
                 return;
             }
@@ -81,7 +77,7 @@ namespace TireWarehouse.Pages
         {
             if (ValidateUserData())
             {
-                if (await RegistrationPage.UserTableFindAndCreate(_login))
+                if (await UserTableFindAndCreate(_login))
                 {
                     SetErrorState();
                     await DisplayAlert("Error!", "User with this login already exists.", "Ok");
@@ -212,35 +208,10 @@ namespace TireWarehouse.Pages
             _repeatPassword = EnteryRepeatPassword.Text;
         }
 
-        //private void FolderImage_Clicked(object sender, EventArgs e)
-        //{
-        //    // _ = DependencyService.Get<IFilePickerService>().OpenFilePicker();
-        //}
 
-        //private void FolderDB_Clicked(object sender, EventArgs e)
-        //{
-        //    _ = DependencyService.Get<IFilePickerService>().OpenFilePicker();
-        //}
-
-        //private async void PickDirectoryButton_Clicked(object sender, EventArgs e)
-        //{
-        //    try
-        //    {
-        //        IFilePickerService filePickerService = DependencyService.Get<IFilePickerService>();
-        //        string directory = await filePickerService.OpenFilePicker();
-
-        //        if (directory != null)
-        //        {
-        //            // Обработка выбранной пользователем папки
-        //            Console.WriteLine($"Выбрана папка: {directory}");
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Обработка ошибок
-        //        Console.WriteLine($"Ошибка выбора папки: {ex.Message}");
-        //    }
-        //}
-
+        protected override bool OnBackButtonPressed()
+        {
+            return base.OnBackButtonPressed();
+        }
     }
 }

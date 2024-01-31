@@ -1,3 +1,4 @@
+using StoreKit;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -24,13 +25,20 @@ namespace TireWarehouse.Pages
 
         public async Task LoadImagesAsync(Product selectedItem)
         {
-            PhotoTread.Source = await LoadImageAsync(selectedItem.ImageTread);
-            PhotoSide.Source = await LoadImageAsync(selectedItem.ImageSide);
-            PhotoDot.Source = await LoadImageAsync(selectedItem.ImageDOT);
-            PhotoSerialNumber.Source = await LoadImageAsync(selectedItem.ImageSerialNumber);
-            PhotoRepeir1.Source = await LoadImageAsync(selectedItem.ImageRepeir1);
-            PhotoRepeir2.Source = await LoadImageAsync(selectedItem.ImageRepair2);
-            PhotoRepeir3.Source = await LoadImageAsync(selectedItem.ImageRepair3);
+            if (selectedItem.ImageTread != null)
+                PhotoTread.Source = await LoadImageAsync(selectedItem.ImageTread);
+            if(selectedItem.ImageSide != null)
+                PhotoSide.Source = await LoadImageAsync(selectedItem.ImageSide);
+            if(selectedItem.ImageDOT != null)
+                PhotoDot.Source = await LoadImageAsync(selectedItem.ImageDOT);
+            if (selectedItem.ImageSerialNumber != null)
+                PhotoSerialNumber.Source = await LoadImageAsync(selectedItem.ImageSerialNumber);
+            if (selectedItem.ImageRepeir1 != null)
+                PhotoRepeir1.Source = await LoadImageAsync(selectedItem.ImageRepeir1);
+            if (selectedItem.ImageRepair2 != null)
+                PhotoRepeir2.Source = await LoadImageAsync(selectedItem.ImageRepair2);
+            if (selectedItem.ImageRepair3 != null)
+                PhotoRepeir3.Source = await LoadImageAsync(selectedItem.ImageRepair3);
         }
 
         private async Task<ImageSource?> LoadImageAsync(string imagePath)
