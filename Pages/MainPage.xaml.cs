@@ -7,6 +7,7 @@ namespace TireWarehouse.Pages
         public MainPage()
         {
             InitializeComponent();
+            IsGestureEnabled = true;
         }
     }
 }

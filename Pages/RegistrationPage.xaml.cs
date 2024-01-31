@@ -13,11 +13,11 @@ namespace TireWarehouse.Pages
             InitializeComponent();
         }
 
-        private string? _firstName = string.Empty;
-        private string? _secondName = string.Empty;
-        private string? _login = string.Empty;
-        private string? _password = string.Empty;
-        private string? _repeatPassword = string.Empty;
+        private string _firstName = string.Empty;
+        private string _secondName = string.Empty;
+        private string _login = string.Empty;
+        private string _password = string.Empty;
+        private string _repeatPassword = string.Empty;
 
         private static async Task<bool> UserTableFindAndCreate(string login)
         {

@@ -1,14 +1,42 @@
 <?xml version="1.0" encoding="utf-8" ?>
-    <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="TireWarehouse.Pages.SettingsPage"
              xmlns:local="clr-namespace:TireWarehouse.Pages"
-             >
+             Title="Setting">
+    <StackLayout>
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="200"/>
+                <RowDefinition Height="25*"/>
+                <RowDefinition Height="25*"/>
+                <RowDefinition Height="200"/>
+            </Grid.RowDefinitions>
 
-        <VerticalStackLayout>
-            <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-        </VerticalStackLayout>
-    </ContentPage>
+            <StackLayout Grid.Row="0">
+                <Image Source="@Resources/Drawable/logo_parsing.png" HorizontalOptions="Center" VerticalOptions="CenterAndExpand"/>
+            </StackLayout>
+
+            <StackLayout Grid.Row="1" Margin="30">
+                <Label Text="Сhoose where to place photos of tires"/>
+                <Button x:Name="ButtonPhotoStorageLocation" Text="Photo Storage Location" Clicked="OnSelectPhotoStorageLocationClicked"/>
+                <Label Text="Сhoose where to place the database"/>
+                <Button x:Name="ButtonDatabaseStorageLocation" Text="Database Storage Location" Clicked="OnSelectDatabaseStorageLocationClicked" />
+            </StackLayout>
+            
+            <StackLayout Grid.Row="2" >
+                <!-- Поля для изменения регистрационных данных -->
+                <Entry Placeholder="Сhange Name" x:Name="СhangeNameEntry"/>
+                <Entry Placeholder="Сhange LastName" x:Name="СhangeLastNameEntry"/>
+                <Entry Placeholder="Change Password" x:Name="СhangePasswordEntry"/>
+            </StackLayout>
+            
+            <StackLayout Grid.Row="3" VerticalOptions="EndAndExpand">
+                <Label Text="To change, enter the last correct password"/>
+                <Entry Placeholder="Password last correct" x:Name="PasswordCorrect"/>
+                <Button Text="Save" Clicked="OnSaveClicked"/>
+            </StackLayout>
+            
+        </Grid>
+    </StackLayout>
+</ContentPage>

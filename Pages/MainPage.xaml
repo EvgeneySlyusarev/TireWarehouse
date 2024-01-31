@@ -4,13 +4,10 @@
              x:Class="TireWarehouse.Pages.MainPage"
              xmlns:local="clr-namespace:TireWarehouse.Pages">
 
-    <!-- Боковое меню (Flyout) -->
-
     <FlyoutPage.Flyout>
         <local:SettingsPage Title="Setting"/>
     </FlyoutPage.Flyout>
     
-    <!-- Ваши вкладки (TabBar) внутри Detail -->
     <FlyoutPage.Detail>
         <TabbedPage>
             <TabbedPage.Children>
