@@ -18,19 +18,21 @@
             </StackLayout>
 
             <StackLayout Grid.Row="1" Margin="30">
-                <Label Text="Сhoose where to place photos of tires"/>
+                <Label Text="Сhoose folder where to place photos of tires"/>
                 <Button x:Name="ButtonPhotoStorageLocation" Text="Photo Storage Location" Clicked="OnSelectPhotoStorageLocationClicked"/>
-                <Label Text="Сhoose where to place the database"/>
+                <Label Text="Сhoose folder where to place the database"/>
                 <Button x:Name="ButtonDatabaseStorageLocation" Text="Database Storage Location" Clicked="OnSelectDatabaseStorageLocationClicked" />
             </StackLayout>
             
             <StackLayout Grid.Row="2" >
-                <!-- Поля для изменения регистрационных данных -->
+                <Label Text="Connect to an existing database SqLite"/>
                 <Entry Placeholder="Сhange Name" x:Name="СhangeNameEntry"/>
                 <Entry Placeholder="Сhange LastName" x:Name="СhangeLastNameEntry"/>
                 <Entry Placeholder="Change Password" x:Name="СhangePasswordEntry"/>
+                <Label Text="Enter your database connection string"/>
+                <Entry Placeholder="Connection string SqLite" x:Name="StringConnection"/>
             </StackLayout>
-            
+
             <StackLayout Grid.Row="3" VerticalOptions="EndAndExpand">
                 <Label Text="To change, enter the last correct password"/>
                 <Entry Placeholder="Password last correct" x:Name="PasswordCorrect"/>

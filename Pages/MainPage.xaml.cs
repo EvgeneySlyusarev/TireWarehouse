@@ -1,5 +1,3 @@
-
-
 namespace TireWarehouse.Pages
 {
     public partial class MainPage : FlyoutPage
@@ -7,7 +5,10 @@ namespace TireWarehouse.Pages
         public MainPage()
         {
             InitializeComponent();
-            IsGestureEnabled = true;
+            IsPresentedChanged += (sender, e) =>
+            {
+                Detail.IsEnabled = !IsPresented;
+            };
         }
     }
 }
