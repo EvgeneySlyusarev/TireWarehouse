@@ -1,7 +1,7 @@
 using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages
 {
@@ -23,7 +23,7 @@ namespace TireWarehouse.Pages
         {
             try
             {
-                string databasePath = DB_Conekt.GetDatabasePath();
+                string databasePath = DB_Conect.GetDatabasePath();
                 if (!File.Exists(databasePath))
                 {
                     using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath);
@@ -84,7 +84,7 @@ namespace TireWarehouse.Pages
                 }
                 else
                 {
-                    using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath()))
+                    using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath()))
                     {
                         _ = sQLiteConnectDBTires.CreateTable<User>();
                         User newUser = new User(_firstName, _secondName, _login, _password);
@@ -159,7 +159,7 @@ namespace TireWarehouse.Pages
         }
         private bool UserIsRegistered()
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
+            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
             TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
                                             where item.Login == _login
                                             select item;

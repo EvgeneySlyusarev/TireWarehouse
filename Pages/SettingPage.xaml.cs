@@ -26,13 +26,12 @@ namespace TireWarehouse.Pages
         {
             var result = await FilePicker.PickAsync(new PickOptions
             {
-                PickerTitle = "Выберите папку"
+                PickerTitle = "Select folder"
             });
 
             if (result != null)
             {
                 string folderPath = result.FullPath;
-                // Далее можно использовать выбранный путь к папке
             }
         }
 

@@ -1,4 +1,4 @@
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages
 {

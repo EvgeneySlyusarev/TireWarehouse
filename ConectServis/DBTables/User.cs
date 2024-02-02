@@ -1,6 +1,6 @@
 ﻿using SQLite;
 
-namespace TireWarehouse.DB_ConectServis
+namespace TireWarehouse.SvcDB
 {
     public class User
     {

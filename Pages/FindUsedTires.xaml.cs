@@ -1,7 +1,7 @@
 using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages;
 
@@ -24,7 +24,7 @@ public partial class FindUsedTires : ContentPage
 
     private ObservableCollection<Product> GetFindTiresSizeFromDatabase()
     {
-        using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
+        using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
         TableQuery<Product> filteredData = from item in sQLiteConnectDBTires.Table<Product>()
                                            where item.WidthTires == _wigthTires && item.HeightTires == _higthTires && item.DiametrTires == _diametrTires
                                            select item;
@@ -33,7 +33,7 @@ public partial class FindUsedTires : ContentPage
     }
     private ObservableCollection<Product> GetAllProductsFromDatabase()
     {
-        string databasePath = DB_Conekt.GetDatabasePath();
+        string databasePath = DB_Conect.GetDatabasePath();
         try
         {
             if (!File.Exists(databasePath))
@@ -140,7 +140,7 @@ public partial class FindUsedTires : ContentPage
     }
     private void ButtonDB_DellAllItemDB_Clicked(object sender, EventArgs e)
     {
-        using SQLiteConnection sQLiteConnectDBTires = new(DB_Conekt.GetDatabasePath());
+        using SQLiteConnection sQLiteConnectDBTires = new(DB_Conect.GetDatabasePath());
         try
         {
             sQLiteConnectDBTires.BeginTransaction();

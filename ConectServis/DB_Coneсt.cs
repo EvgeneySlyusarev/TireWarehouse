@@ -1,8 +1,8 @@
 ﻿using SQLite;
 
-namespace TireWarehouse.DB_ConectServis
+namespace TireWarehouse.SvcDB
 {
-    public class DB_Conekt
+    public static class DB_Conect
     {
         public static string GetDatabasePath()
         {

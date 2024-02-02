@@ -1,7 +1,7 @@
 using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 
 namespace TireWarehouse.Pages
@@ -85,7 +85,7 @@ namespace TireWarehouse.Pages
         }
         private bool IsUserAuthenticated()
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
+            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
             TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
                                             where item.Login == _login && item.Password == _password
                                             select item;

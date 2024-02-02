@@ -1,7 +1,7 @@
 using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 
 namespace TireWarehouse.Pages
@@ -33,7 +33,7 @@ namespace TireWarehouse.Pages
         }
         private void ShipmentSelectedItemsFromDB_Clicked(object sender, EventArgs e)
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conekt.GetDatabasePath());
+            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
             try
             {
                 foreach (Product product in selectedProducts)

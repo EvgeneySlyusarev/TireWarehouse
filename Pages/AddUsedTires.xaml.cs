@@ -1,5 +1,5 @@
 using SQLite;
-using TireWarehouse.DB_ConectServis;
+using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages
 {
@@ -103,8 +103,8 @@ namespace TireWarehouse.Pages
 
         private void BD_AddItem()
         {
-            using SQLiteConnection Connection = new SQLiteConnection(DB_Conekt.GetDatabasePath());
-            Connection.BeginTransaction(); // Начало транзакции
+            using SQLiteConnection Connection = new SQLiteConnection(DB_Conect.GetDatabasePath());
+            Connection.BeginTransaction();
 
             try
             {
