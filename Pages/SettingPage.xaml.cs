@@ -1,4 +1,3 @@
-using CommunityToolkit.Maui.Storage;
 
 namespace TireWarehouse.Pages
 {
@@ -11,11 +10,11 @@ namespace TireWarehouse.Pages
         }
         private void OnSelectPhotoStorageLocationClicked(object sender, EventArgs e)
         {
-            PickFolderButton_Clicked();
+            PickFolderButton_Clicked(sender, e);
         }
         private void OnSelectDatabaseStorageLocationClicked(object sender, EventArgs e)
         {
-            PickFolderButton_Clicked();
+            PickFolderButton_Clicked(sender, e);
         }
 
         private void OnSaveClicked(object sender, EventArgs e)
@@ -23,24 +22,20 @@ namespace TireWarehouse.Pages
 
         }
 
-        private async void PickFolderButton_Clicked()
+        async void PickFolderButton_Clicked(object sender, EventArgs e)
         {
-            try
+            var result = await FilePicker.PickAsync(new PickOptions
             {
-                var folderPicker = DependencyService.Get<CommunityToolkit.Maui.Storage.IFolderPicker>();
-                var result = await folderPicker.PickAsync();
+                PickerTitle = "Выберите папку"
+            });
 
-                if (result != null)
-                {
-                    string selectedFolderPath = result.ToString();
-                    // Теперь вы можете использовать selectedFolderPath для сохранения файлов
-                    // Например: File.WriteAllText(Path.Combine(selectedFolderPath, "example.txt"), "Hello, World!");
-                }
-            }
-            catch (Exception)
+            if (result != null)
             {
+                string folderPath = result.FullPath;
+                // Далее можно использовать выбранный путь к папке
             }
         }
+
     }
 
 }
