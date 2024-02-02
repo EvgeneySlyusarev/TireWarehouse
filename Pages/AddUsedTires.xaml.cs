@@ -82,7 +82,7 @@ namespace TireWarehouse.Pages
                             File.WriteAllBytes(filename, fileBytes);
 
                             ImageSource imageSource = ImageSource.FromFile(filename);
-                            buttonData[buttonName] = filename;
+                            buttonData[buttonName!] = filename;
                             button.Source = imageSource;
                         }
                     }
