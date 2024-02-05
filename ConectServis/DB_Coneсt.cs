@@ -4,11 +4,14 @@ namespace TireWarehouse.SvcDB
 {
     public static class DB_Conect
     {
+        private static string databaseName = "DatabaseTires.db3";
+        private static string databasePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), databaseName);
+       
+        public static string NewStringFullPathDB => databasePath;
+        public static string NewNameDB => databaseName;
+   
         public static string GetDatabasePath()
         {
-            string databaseName = "DatabaseTires.db3";
-            string databasePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), databaseName);
-
             PerformDatabaseInitialization(databasePath, () =>
             {
                 CreateTableIfNotExists<Product>(databasePath);
