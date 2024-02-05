@@ -110,7 +110,7 @@ namespace TireWarehouse.Pages
                 if (isValidEmail)
                 {
                     //EnteryLogin.BackgroundColor = Color.AliceBlue;
-                    _login = EnteryLogin.Text;
+                    _login = EnteryLogin.Text.ToLower();
                     return true;
                 }
                 else
