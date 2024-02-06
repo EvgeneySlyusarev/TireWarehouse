@@ -7,15 +7,15 @@ namespace TireWarehouse.SvcDB
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
-        public string? FirstName { get; set; }
-        public string? SecondName { get; set; }
+        public string? Name { get; set; }
+        public string? LastName { get; set; }
         public string? Login { get; set; }
         public string? Password { get; set; }
 
-        public User(string firstName, string secondName, string login, string pasword)
+        public User(string name, string lastName, string login, string pasword)
         {
-            FirstName = firstName;
-            SecondName = secondName;
+            Name = name;
+            LastName = lastName;
             Login = login;
             Password = pasword;
         }

@@ -109,7 +109,6 @@ namespace TireWarehouse.Pages
                 bool isValidEmail = IsEmailValid(EnteryLogin.Text);
                 if (isValidEmail)
                 {
-                    //EnteryLogin.BackgroundColor = Color.AliceBlue;
                     _login = EnteryLogin.Text.ToLower();
                     return true;
                 }
@@ -120,7 +119,6 @@ namespace TireWarehouse.Pages
             }
             else
             {
-               //EnteryPassword.BackgroundColor = Color.Pink;
                 return false;
             }
         }
@@ -142,7 +140,6 @@ namespace TireWarehouse.Pages
             {
                 if (IsValidInput(EnteryPassword.Text))
                 {
-                    //EnteryPassword.BackgroundColor = Color.AliceBlue;
                     _password = EnteryPassword.Text;
                     return true;
                 }
@@ -153,7 +150,6 @@ namespace TireWarehouse.Pages
             }
             else
             {
-                //EnteryPassword.BackgroundColor = Color.Pink;
                 return false;
             }
         }

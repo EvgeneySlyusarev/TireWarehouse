@@ -4,41 +4,44 @@
              x:Class="TireWarehouse.Pages.SettingsPage"
              xmlns:local="clr-namespace:TireWarehouse.Pages"
              Title="Setting">
-    <StackLayout>
-        <Grid Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="200"/>
-                <RowDefinition Height="25*"/>
-                <RowDefinition Height="25*"/>
-                <RowDefinition Height="200"/>
-            </Grid.RowDefinitions>
+    <ScrollView>
+        <StackLayout>
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="200"/>
+                    <RowDefinition Height="25*"/>
+                    <RowDefinition Height="25*"/>
+                    <RowDefinition Height="25*"/>
+                </Grid.RowDefinitions>
 
-            <StackLayout Grid.Row="0">
-                <Image Source="@Resources/Drawable/logo_parsing.png" HorizontalOptions="Center" VerticalOptions="CenterAndExpand"/>
-            </StackLayout>
+                <StackLayout Grid.Row="0">
+                    <Image Source="@Resources/Drawable/logo_parsing.png" HorizontalOptions="Center" VerticalOptions="CenterAndExpand"/>
+                </StackLayout>
 
-            <StackLayout Grid.Row="1" Margin="30">
-                <Label Text="Сhoose folder where to place photos of tires"/>
-                <Button x:Name="ButtonPhotoStorageLocation" Text="Photo Storage Location" Clicked="OnSelectPhotoStorageLocationClicked"/>
-                <Label Text="Сhoose folder where to place the database"/>
-                <Button x:Name="ButtonDatabaseStorageLocation" Text="Database Storage Location" Clicked="OnSelectDatabaseStorageLocationClicked" />
-            </StackLayout>
-            
-            <StackLayout Grid.Row="2" >
-                <Label Text="Connect to an existing database SqLite"/>
-                <Entry Placeholder="Сhange Name" x:Name="СhangeNameEntry"/>
-                <Entry Placeholder="Сhange LastName" x:Name="СhangeLastNameEntry"/>
-                <Entry Placeholder="Change Password" x:Name="СhangePasswordEntry"/>
-                <Label Text="Enter your database connection string"/>
-                <Entry Placeholder="Connection string SqLite" x:Name="StringConnection"/>
-            </StackLayout>
+                <StackLayout Grid.Row="1" Margin="30">
+                    <Label Text="Сhoose folder where to place photos of tires"/>
+                    <Button x:Name="ButtonSetPhotoStorageLocation" Text="Photo Storage Location" Clicked="OnSelectPhotoStorageLocationClicked"/>
+                    <Label Text="Entery name your database"/>
+                    <Entry x:Name="EntrySetNameDatabase" Placeholder="New name your database"/>
+                    <Label Text="Сhoose folder where to place the database"/>
+                    <Button x:Name="ButtonSetDatabaseStorageLocation" Text="Database Storage Location" Clicked="OnSelectDatabaseStorageLocationClicked" />
+                </StackLayout>
 
-            <StackLayout Grid.Row="3" VerticalOptions="EndAndExpand">
-                <Label Text="To change, enter the last correct password"/>
-                <Entry Placeholder="Password last correct" x:Name="PasswordCorrect"/>
-                <Button Text="Save" Clicked="OnSaveClicked"/>
-            </StackLayout>
-            
-        </Grid>
-    </StackLayout>
+                <StackLayout Grid.Row="2" >
+                    <Label Text="Connect to an existing database SqLite"/>
+                    <Entry Placeholder="Сhange Name" x:Name="СhangeNameEntry"/>
+                    <Entry Placeholder="Сhange LastName" x:Name="СhangeLastNameEntry"/>
+                    <Entry Placeholder="Change Password" x:Name="СhangePasswordEntry"/>
+                    <Label Text="Enter your database connection string"/>
+                    <Entry Placeholder="Connection string SqLite" x:Name="StringConnection"/>
+                </StackLayout>
+
+                <StackLayout Grid.Row="3" VerticalOptions="EndAndExpand">
+                    <Label Text="To change, enter the last correct password"/>
+                    <Entry Placeholder="Password last correct" x:Name="PasswordCorrect"/>
+                    <Button Text="Save" Clicked="OnSaveClicked"/>
+                </StackLayout>
+            </Grid>
+        </StackLayout>
+    </ScrollView>
 </ContentPage>

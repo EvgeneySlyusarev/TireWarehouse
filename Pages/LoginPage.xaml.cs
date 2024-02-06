@@ -1,6 +1,7 @@
 using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
+using TireWarehouse.ConectServis;
 using TireWarehouse.SvcDB;
 
 
@@ -11,7 +12,7 @@ namespace TireWarehouse.Pages
     {
         private string _login = string.Empty;
         private string _password = string.Empty;
-
+        
         public LoginPage()
         {
             InitializeComponent();
@@ -43,7 +44,6 @@ namespace TireWarehouse.Pages
                 bool isValidEmail = IsEmailValid(EnteryLogin.Text);
                 if (isValidEmail)
                 {
-                    //EnteryLogin.BackgroundColor = Color.AliceBlue;
                     _login = EnteryLogin.Text.ToLower();
                     return true;
                 }
@@ -54,7 +54,6 @@ namespace TireWarehouse.Pages
             }
             else
             {
-                //EnteryLogin.BackgroundColor = Color.Pink;
                 return false;
             }
         }
@@ -64,7 +63,6 @@ namespace TireWarehouse.Pages
             {
                 if (IsValidInput(EnteryPassword.Text))
                 {
-                    //EnteryPassword.BackgroundColor = Color.AliceBlue;
                     _password = EnteryPassword.Text;
                     return true;
                 }
@@ -75,7 +73,6 @@ namespace TireWarehouse.Pages
             }
             else
             {
-                //EnteryPassword.BackgroundColor = Color.Pink;
                 return false;
             }
         }
@@ -85,12 +82,30 @@ namespace TireWarehouse.Pages
         }
         private bool IsUserAuthenticated()
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
-            TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
-                                            where item.Login == _login && item.Password == _password
-                                            select item;
-            return filteredUser.Any();
+            using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath()))
+            {
+                TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
+                                                where item.Login == _login && item.Password == _password
+                                                select item;
+
+                if (filteredUser.Any())
+                {
+                    User user = filteredUser.First();
+                    CurrentUser.Instance.Id = user.Id;
+                    CurrentUser.Instance.Name = user.Name;
+                    CurrentUser.Instance.LastName = user.LastName;
+                    CurrentUser.Instance.Login = user.Login;
+                    CurrentUser.Instance.Password = user.Password;
+
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
         }
+
         private static bool IsValidInput(string input)
         {
             if (input == null)

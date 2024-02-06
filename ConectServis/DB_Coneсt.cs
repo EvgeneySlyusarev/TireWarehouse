@@ -6,10 +6,18 @@ namespace TireWarehouse.SvcDB
     {
         private static string databaseName = "DatabaseTires.db3";
         private static string databasePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), databaseName);
-       
-        public static string NewStringFullPathDB => databasePath;
-        public static string NewNameDB => databaseName;
-   
+
+        public static string DataBasePath
+        {
+            get { return databasePath; }
+            set { databasePath = value; }
+        }
+        public static string DataBaseName
+        {
+            get { return databaseName; }
+            set { databaseName = value; }
+        }
+
         public static string GetDatabasePath()
         {
             PerformDatabaseInitialization(databasePath, () =>

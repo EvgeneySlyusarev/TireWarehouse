@@ -1,4 +1,5 @@
 using SQLite;
+using TireWarehouse.ConectServis;
 using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages
@@ -74,7 +75,7 @@ namespace TireWarehouse.Pages
 
                         if (fileBytes != null && fileBytes.Length > 0)
                         {
-                            string directory = FileSystem.AppDataDirectory;
+                            string directory = SetFolderImageSaved.FolderImagePath;
                             string uniqueFileName = $"photo_{DateTime.Now:yyyyMMddHHmmssfff}.jpeg";
                             string filename = Path.Combine(directory, uniqueFileName);
 
