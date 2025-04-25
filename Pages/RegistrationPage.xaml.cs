@@ -1,6 +1,7 @@
 using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
+using TireWarehouse.ConectServis;
 using TireWarehouse.SvcDB;
 
 namespace TireWarehouse.Pages

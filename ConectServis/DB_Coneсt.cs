@@ -1,6 +1,7 @@
 ﻿using SQLite;
+using TireWarehouse.SvcDB;
 
-namespace TireWarehouse.SvcDB
+namespace TireWarehouse.ConectServis
 {
     public static class DB_Conect
     {

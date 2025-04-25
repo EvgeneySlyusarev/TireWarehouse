@@ -102,17 +102,26 @@ namespace TireWarehouse.Pages
             return !string.IsNullOrEmpty(result);
         }
 
-        private void BD_AddItem()
+        private async void BD_AddItem()
         {
-            using SQLiteConnection Connection = new SQLiteConnection(DB_Conect.GetDatabasePath());
-            Connection.BeginTransaction();
-
             try
             {
-                if (!TableExists(Connection, "Product"))
+                var serialNumber = EnterySerialNumber.Text?.Trim();
+
+                if (string.IsNullOrWhiteSpace(serialNumber))
                 {
-                    _ = Connection.CreateTable<Product>();
+                    await DisplayAlert("Validation Error", "Serial number is required.", "OK");
+                    return;
                 }
+
+                ProductRepository repository = new();
+
+                if (repository.ExistsBySerialNumber(serialNumber))
+                {
+                    await DisplayAlert("Duplicate", $"A product with serial number \"{serialNumber}\" already exists.", "OK");
+                    return;
+                }
+
                 Product newItem = new()
                 {
                     TitleTires = EnteryTitle.Text,
@@ -121,7 +130,7 @@ namespace TireWarehouse.Pages
                     WidthTires = _wigthTires,
                     HeightTires = _higthTires,
                     DiametrTires = _diametrTires,
-                    SerialNumber = EnterySerialNumber.Text,
+                    SerialNumber = serialNumber,
                     DOT = EnteryDOT.Text,
                     ResidualTreadDepth = EnteryResidualTreadDepth.Text,
                     Description = EditorDescription.Text,
@@ -131,27 +140,31 @@ namespace TireWarehouse.Pages
                     ImageSerialNumber = buttonData["ButtonSerialNumber"],
                     ImageRepeir1 = buttonData["ButtonRepeir1"],
                     ImageRepair2 = buttonData["ButtonRepeir2"],
-                    ImageRepair3 = buttonData["ButtonRepeir3"]
+                    ImageRepair3 = buttonData["ButtonRepeir3"],
+                    IsSynced = false
                 };
-                _ = Connection.Insert(newItem);
 
-                Connection.Commit();
+                repository.AddProduct(newItem);
+
+                if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+                {
+                    SyncService syncService = new();
+                    await syncService.SyncUnsyncedProductsAsync();
+                }
+
+                await DisplayAlert("Notification", "Product saved successfully.", "OK");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                Connection.Rollback();
-                throw;
-            }
-            finally
-            {
-                Connection.Close();
+                await DisplayAlert("Error", $"Failed to save: {ex.Message}", "OK");
             }
         }
 
         private void Save_Clicked(object sender, EventArgs e)
         {
             BD_AddItem();
-            // Сброс значений полей после сохранения
+
+            // Очистка полей
             EnteryTitle.Text = string.Empty;
             EnteryModel.Text = string.Empty;
             EnteryPrice.Text = string.Empty;
@@ -161,6 +174,8 @@ namespace TireWarehouse.Pages
             EnterySerialNumber.Text = string.Empty;
             EnteryDOT.Text = string.Empty;
             EnteryResidualTreadDepth.Text = string.Empty;
+            EditorDescription.Text = string.Empty;
+
             ButtonSide.Source = ImageSource.FromFile("camera360.png");
             ButtonTread.Source = ImageSource.FromFile("camera360.png");
             ButtonDOT.Source = ImageSource.FromFile("camera360.png");
@@ -168,8 +183,6 @@ namespace TireWarehouse.Pages
             ButtonRepeir1.Source = ImageSource.FromFile("camera360.png");
             ButtonRepeir2.Source = ImageSource.FromFile("camera360.png");
             ButtonRepeir3.Source = ImageSource.FromFile("camera360.png");
-            // Отображение уведомления
-            _ = DisplayAlert("Notification", "Data successfully saved to the database.", "OK");
         }
 
         private readonly Dictionary<string, string> buttonData;

@@ -25,12 +25,13 @@ namespace TireWarehouse.SvcDB
         public string? ImageRepair3 { get; set; }
         public string? Description { get; set; }
 
+        public bool IsSynced { get; set; } // 🔄 flag
+
         public Product(string titleTires, string modelTires, decimal priseUsedTires, string widthTires,
                          string heightTires, string diametrTires, string serialNumber, string DOT, string residualTreadDepth,
                          string description, string imageTread, string imageSide, string imageDOT, string imageSerialNumber,
                          string imageRepeir1, string imageRepair2, string imageRepair3)
         {
-
             TitleTires = titleTires;
             ModelTires = modelTires;
             PriseUsedTires = priseUsedTires;
@@ -48,11 +49,13 @@ namespace TireWarehouse.SvcDB
             ImageRepair2 = imageRepair2;
             ImageRepair3 = imageRepair3;
             Description = description;
+
+            IsSynced = false; // по умолчанию объект ещё не синхронизирован
         }
 
         public Product()
         {
+            IsSynced = false;
         }
     }
 }
-

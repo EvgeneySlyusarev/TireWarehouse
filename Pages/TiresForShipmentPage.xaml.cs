@@ -1,6 +1,7 @@
 using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using TireWarehouse.ConectServis;
 using TireWarehouse.SvcDB;
 
 
