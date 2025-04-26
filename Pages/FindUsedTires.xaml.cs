@@ -1,9 +1,7 @@
-using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TireWarehouse.ConectServis;
 using TireWarehouse.SvcDB;
-
 
 namespace TireWarehouse.Pages;
 
@@ -11,116 +9,36 @@ public partial class FindUsedTires : ContentPage
 {
     public static FindUsedTires? Instance => _instance;
     public ObservableCollection<Product> _products;
+    private static FindUsedTires? _instance = null;
+    private readonly ProductRepository _productRepository = new(); // ? Repository
 
     public FindUsedTires()
     {
         InitializeComponent();
         Debug.Assert(_instance == null);
         _instance = this;
+
         PickerWight.ItemsSource = _weightTire_array;
         PickerHeight.ItemsSource = _hightTire_array;
         PickerDiametr.ItemsSource = _diametrTire_array;
+
         _products = new ObservableCollection<Product>();
         ProductsCollectionView.ItemsSource = _products;
     }
 
+    // --- PRIVATE METHODS ---------------------------------------------------------
+
     private ObservableCollection<Product> GetFindTiresSizeFromDatabase()
     {
-        using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
-        TableQuery<Product> filteredData = from item in sQLiteConnectDBTires.Table<Product>()
-                                           where item.WidthTires == _wigthTires && item.HeightTires == _higthTires && item.DiametrTires == _diametrTires
-                                           select item;
-
-        return new ObservableCollection<Product>(filteredData);
+        var filteredProducts = _productRepository.GetProductsBySize(_wigthTires, _higthTires, _diametrTires);
+        return new ObservableCollection<Product>(filteredProducts);
     }
+
     private ObservableCollection<Product> GetAllProductsFromDatabase()
     {
-        string databasePath = DB_Conect.GetDatabasePath();
-        try
-        {
-            if (!File.Exists(databasePath))
-            {
-                using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
-                {
-                    _ = sQLiteConnectDBTires.CreateTable<Product>();
-                }
-                _ = DisplayAlert("Notification", "The database has been created.", "OK");
-                return new ObservableCollection<Product>();
-            }
-
-            using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
-            {
-                List<SQLiteConnection.ColumnInfo> tableInfo = sQLiteConnectDBTires.GetTableInfo("Product");
-                if (tableInfo.Count == 0)
-                {
-                    _ = sQLiteConnectDBTires.CreateTable<Product>();
-
-                    _ = DisplayAlert("Notification", "The 'Product' table has been created.", "OK");
-                    return new ObservableCollection<Product>();
-                }
-
-                List<Product> items = sQLiteConnectDBTires.Table<Product>().ToList();
-                if (items.Count == 0)
-                {
-                    _ = DisplayAlert("Notification", "The 'Product' table does not contain any items.", "OK");
-                }
-
-                return new ObservableCollection<Product>(items);
-            }
-        }
-        catch (Exception ex)
-        {
-            _ = DisplayAlert("Error", $"An error occurred while working with the database: {ex.Message}", "OK");
-            return new ObservableCollection<Product>();
-        }
+        var allProducts = _productRepository.GetAll();
+        return new ObservableCollection<Product>(allProducts);
     }
-
-
-    private static readonly string[] _weightTire_array = new string[]
-   {
-            "205",
-            "215",
-            "225",
-            "235",
-            "245",
-            "255",
-            "265",
-            "275",
-            "285",
-            "295",
-            "305",
-            "315",
-            "385",
-            "425",
-            "435",
-            "445"
-   };
-    private static readonly string[] _hightTire_array = new string[]
-    {
-            "45",
-            "50",
-            "55",
-            "60",
-            "65",
-            "70",
-            "75",
-            "80",
-            "90",
-            "00"
-    };
-    private static readonly string[] _diametrTire_array = new string[]
-    {
-            "17,5",
-            "19,5",
-            "20",
-            "22,5",
-            "24"
-    };
-
-    private string _wigthTires = _weightTire_array[0];
-    private string _higthTires = _hightTire_array[0];
-    private string _diametrTires = _diametrTire_array[0];
-
 
     private async void ButtonMorePhoto_Clicked(object sender, EventArgs e)
     {
@@ -132,85 +50,27 @@ public partial class FindUsedTires : ContentPage
 
     private void ButtonFindTiresSizes_Clicked(object sender, EventArgs e)
     {
-        _products = new ObservableCollection<Product>(GetFindTiresSizeFromDatabase());
+        _products = GetFindTiresSizeFromDatabase();
         ProductsCollectionView.ItemsSource = _products;
     }
-    private void ButtonALL_DB_Download_Clicked(object sender, EventArgs e)
+
+    private void ButtonALL_DBLocal_Download_Clicked(object sender, EventArgs e)
     {
-        _products = new ObservableCollection<Product>(GetAllProductsFromDatabase());
+        _products = GetAllProductsFromDatabase();
         ProductsCollectionView.ItemsSource = _products;
     }
-    private void ButtonDB_DellAllItemDB_Clicked(object sender, EventArgs e)
+
+    private void ButtonDB_DellAllItemDBLocal_Clicked(object sender, EventArgs e)
     {
-        using SQLiteConnection sQLiteConnectDBTires = new(DB_Conect.GetDatabasePath());
         try
         {
-            sQLiteConnectDBTires.BeginTransaction();
-
-
-            if (TableExists(sQLiteConnectDBTires, "Product"))
-            {
-                _ = sQLiteConnectDBTires.DeleteAll<Product>();
-            }
-
-            sQLiteConnectDBTires.Commit();
-        }
-        catch (Exception)
-        {
-            sQLiteConnectDBTires.Rollback();
-            throw;
-        }
-        finally
-        {
-            sQLiteConnectDBTires.Close();
-        }
-
-        if (TableExists(sQLiteConnectDBTires, "Product"))
-        {
-            _ = sQLiteConnectDBTires.Execute("VACUUM");
-        }
-    }
-
-    private bool TableExists(SQLiteConnection connection, string tableName)
-    {
-        if (connection == null || string.IsNullOrEmpty(tableName))
-        {
-            return false;
-        }
-        try
-        {
-            var result = connection.ExecuteScalar<int>(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", tableName);
-
-            return result > 0;
+            _productRepository.DeleteAllProducts();
+            _products.Clear();
+            _ = DisplayAlert("Success", "All local products deleted.", "OK");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error checking table existence: {ex.Message}");
-            return false;
-        }
-    }
-
-
-    private void PickerWight_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        if (PickerWight.SelectedIndex >= 0 && PickerWight.SelectedIndex < PickerWight.Items.Count)
-        {
-            _wigthTires = PickerWight.Items[PickerWight.SelectedIndex].ToString();
-        }
-    }
-    private void PickerHeight_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        if (PickerHeight.SelectedIndex >= 0 && PickerHeight.SelectedIndex < PickerHeight.Items.Count)
-        {
-            _higthTires = PickerHeight.Items[PickerHeight.SelectedIndex].ToString();
-        }
-    }
-    private void PickerDiametr_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        if (PickerDiametr.SelectedIndex >= 0 && PickerDiametr.SelectedIndex < PickerDiametr.Items.Count)
-        {
-            _diametrTires = PickerDiametr.Items[PickerDiametr.SelectedIndex].ToString();
+            _ = DisplayAlert("Error", $"Failed to delete local products: {ex.Message}", "OK");
         }
     }
 
@@ -218,16 +78,103 @@ public partial class FindUsedTires : ContentPage
     {
         if (e.CurrentSelection.FirstOrDefault() is Product product)
         {
-            bool result = await DisplayAlert("Add to basket: - ", $"{product.TitleTires} {product.ModelTires} {product.WidthTires} {product.HeightTires}{"/"} {product.DiametrTires} ?", "Yes", "No");
+            bool result = await DisplayAlert("Add to basket", $"{product.TitleTires} {product.ModelTires} {product.WidthTires} {product.HeightTires}/{product.DiametrTires} ?", "Yes", "No");
             if (result)
             {
                 TiresForShipment.Instance?.selectedProducts.Add(product);
                 _ = _products.Remove(product);
             }
         }
-    ((CollectionView)sender).SelectedItem = null;
+        ((CollectionView)sender).SelectedItem = null;
     }
 
-    private static FindUsedTires? _instance = null;
+    private void PickerWight_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (PickerWight.SelectedIndex >= 0)
+            _wigthTires = PickerWight.SelectedItem?.ToString() ?? _wigthTires;
+    }
 
+    private void PickerHeight_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (PickerHeight.SelectedIndex >= 0)
+            _higthTires = PickerHeight.SelectedItem?.ToString() ?? _higthTires;
+    }
+
+    private void PickerDiametr_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (PickerDiametr.SelectedIndex >= 0)
+            _diametrTires = PickerDiametr.SelectedItem?.ToString() ?? _diametrTires;
+    }
+
+    private async void ButtonALL_DBFB_Download_Clicked(object sender, EventArgs e)
+    {
+        try
+        {
+            FirebaseService firebaseService = new();
+            var productsFromFirebase = await firebaseService.GetAllProductsAsync();
+
+            if (productsFromFirebase.Count == 0)
+            {
+                await DisplayAlert("Information", "No products found in Firebase.", "OK");
+                return;
+            }
+
+            foreach (var product in productsFromFirebase)
+            {
+                if (!_productRepository.ExistsBySerialNumber(product.SerialNumber))
+                {
+                    _productRepository.AddProduct(product);
+                }
+            }
+
+            _products = GetAllProductsFromDatabase();
+            ProductsCollectionView.ItemsSource = _products;
+
+            await DisplayAlert("Success", "Products downloaded and saved locally.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"Failed to download products: {ex.Message}", "OK");
+        }
+    }
+
+    private async void ButtonDBFB_DellAllItemDB_Clicked(object sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlert("Confirm", "Delete ALL products from Firebase?", "Yes", "No");
+        if (!confirm)
+            return;
+
+        try
+        {
+            FirebaseService firebaseService = new();
+            await firebaseService.DeleteAllProductsAsync();
+            await DisplayAlert("Success", "All products deleted from Firebase.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"Failed to delete products: {ex.Message}", "OK");
+        }
+    }
+
+    // --- FIELDS -------------------------------------------------------------------
+
+    private static readonly string[] _weightTire_array = new string[]
+    {
+        "205", "215", "225", "235", "245", "255", "265", "275",
+        "285", "295", "305", "315", "385", "425", "435", "445"
+    };
+
+    private static readonly string[] _hightTire_array = new string[]
+    {
+        "45", "50", "55", "60", "65", "70", "75", "80", "90", "00"
+    };
+
+    private static readonly string[] _diametrTire_array = new string[]
+    {
+        "17,5", "19,5", "20", "22,5", "24"
+    };
+
+    private string _wigthTires = _weightTire_array[0];
+    private string _higthTires = _hightTire_array[0];
+    private string _diametrTires = _diametrTire_array[0];
 }

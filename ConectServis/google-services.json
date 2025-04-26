@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "392106485735",
+    "project_id": "tirewarehouse-b5a7e",
+    "storage_bucket": "tirewarehouse-b5a7e.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392106485735:android:0c5063908dd3480e9d3f42",
+        "android_client_info": {
+          "package_name": "com.company.TireWarehouse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1xOfPxy_Qh-GC3AolimarBZGMDStlMDE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

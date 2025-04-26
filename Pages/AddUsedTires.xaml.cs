@@ -32,7 +32,6 @@ namespace TireWarehouse.Pages
                 string buttonName = button.CommandParameter?.ToString();
                 try
                 {
-                    // ѕроверка и запрос разрешени€ на чтение из внешнего хранилища
                     if (await Permissions.CheckStatusAsync<Permissions.StorageRead>() == PermissionStatus.Granted)
                     {
                         var status = await Permissions.RequestAsync<Permissions.StorageRead>();
@@ -43,7 +42,6 @@ namespace TireWarehouse.Pages
                         }
                     }
 
-                    // ѕроверка и запрос разрешени€ на запись во внешнее хранилище
                     if (await Permissions.CheckStatusAsync<Permissions.StorageWrite>() == PermissionStatus.Granted)
                     {
                         var status = await Permissions.RequestAsync<Permissions.StorageWrite>();
@@ -69,8 +67,6 @@ namespace TireWarehouse.Pages
                     if (fileResult != null)
                     {
                         string filePath = fileResult.FullPath;
-
-                        // ѕреобразование файла в массив байтов
                         byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
 
                         if (fileBytes != null && fileBytes.Length > 0)
@@ -79,7 +75,6 @@ namespace TireWarehouse.Pages
                             string uniqueFileName = $"photo_{DateTime.Now:yyyyMMddHHmmssfff}.jpeg";
                             string filename = Path.Combine(directory, uniqueFileName);
 
-                            // —охранение изображени€ в формате JPEG
                             File.WriteAllBytes(filename, fileBytes);
 
                             ImageSource imageSource = ImageSource.FromFile(filename);
@@ -102,26 +97,10 @@ namespace TireWarehouse.Pages
             return !string.IsNullOrEmpty(result);
         }
 
-        private async void BD_AddItem()
+        private void BD_AddItem()
         {
             try
             {
-                var serialNumber = EnterySerialNumber.Text?.Trim();
-
-                if (string.IsNullOrWhiteSpace(serialNumber))
-                {
-                    await DisplayAlert("Validation Error", "Serial number is required.", "OK");
-                    return;
-                }
-
-                ProductRepository repository = new();
-
-                if (repository.ExistsBySerialNumber(serialNumber))
-                {
-                    await DisplayAlert("Duplicate", $"A product with serial number \"{serialNumber}\" already exists.", "OK");
-                    return;
-                }
-
                 Product newItem = new()
                 {
                     TitleTires = EnteryTitle.Text,
@@ -130,7 +109,7 @@ namespace TireWarehouse.Pages
                     WidthTires = _wigthTires,
                     HeightTires = _higthTires,
                     DiametrTires = _diametrTires,
-                    SerialNumber = serialNumber,
+                    SerialNumber = EnterySerialNumber.Text,
                     DOT = EnteryDOT.Text,
                     ResidualTreadDepth = EnteryResidualTreadDepth.Text,
                     Description = EditorDescription.Text,
@@ -144,19 +123,21 @@ namespace TireWarehouse.Pages
                     IsSynced = false
                 };
 
-                repository.AddProduct(newItem);
+                ProductRepository repository = new();
 
-                if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet)
+                if (!repository.ExistsBySerialNumber(newItem.SerialNumber))
                 {
-                    SyncService syncService = new();
-                    await syncService.SyncUnsyncedProductsAsync();
+                    repository.AddProduct(newItem);
+                    _ = DisplayAlert("Notification", "Product saved successfully.", "OK");
                 }
-
-                await DisplayAlert("Notification", "Product saved successfully.", "OK");
+                else
+                {
+                    _ = DisplayAlert("Duplicate", "Product with this serial number already exists.", "OK");
+                }
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Error", $"Failed to save: {ex.Message}", "OK");
+                _ = DisplayAlert("Error", $"Failed to save: {ex.Message}", "OK");
             }
         }
 

@@ -9,31 +9,26 @@ namespace TireWarehouse.ConectServis
 
         public ProductRepository()
         {
-            // Используем путь из централизованного DB_Conect
             _db = new SQLiteConnection(DB_Conect.DataBasePath);
             _db.CreateTable<Product>();
         }
 
-        // Получение всех продуктов
         public List<Product> GetAll()
         {
             return _db.Table<Product>().ToList();
         }
 
-        // Добавление нового продукта
         public void AddProduct(Product product)
         {
-            product.IsSynced = false; // При добавлении считаем, что он ещё не синхронизирован
+            product.IsSynced = false;
             _db.Insert(product);
         }
 
-        // Получение только не синхронизированных продуктов
         public List<Product> GetUnsyncedProducts()
         {
             return _db.Table<Product>().Where(p => !p.IsSynced).ToList();
         }
 
-        // Пометка как синхронизированный
         public void MarkAsSynced(int id)
         {
             var product = _db.Find<Product>(id);
@@ -44,13 +39,11 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        // Обновление существующего продукта
         public void UpdateProduct(Product product)
         {
             _db.Update(product);
         }
 
-        // Удаление продукта
         public void DeleteProduct(int id)
         {
             var product = _db.Find<Product>(id);
@@ -65,10 +58,21 @@ namespace TireWarehouse.ConectServis
             return _db.Table<Product>().Any(p => p.SerialNumber == serialNumber);
         }
 
-        // Получение по ID
         public Product? GetById(int id)
         {
             return _db.Find<Product>(id);
+        }
+
+        public List<Product> GetProductsBySize(string widthTires, string heightTires, string diametrTires)
+        {
+            return _db.Table<Product>()
+                      .Where(p => p.WidthTires == widthTires && p.HeightTires == heightTires && p.DiametrTires == diametrTires)
+                      .ToList();
+        }
+
+        public void DeleteAllProducts()
+        {
+            _db.DeleteAll<Product>();
         }
     }
 }

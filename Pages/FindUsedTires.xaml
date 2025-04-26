@@ -5,9 +5,14 @@
              Title="FindUsedTires">
     <StackLayout>
         <StackLayout Orientation="Horizontal" HorizontalOptions="CenterAndExpand" >
-            <Button x:Name="ButtonDB_Download" HorizontalOptions="Center" Text="Download all DB" Clicked="ButtonALL_DB_Download_Clicked" Margin="10,10,10,10"/>
-            <Button x:Name="ButtonDB_DellAllItemDB" HorizontalOptions="Center" Text="Dellete all item DB" Clicked="ButtonDB_DellAllItemDB_Clicked" Margin="10,10,10,10"/>
+            <Button x:Name="ButtonDBLocal_Download" HorizontalOptions="Center" Text="Download all DBLocal" Clicked="ButtonALL_DBLocal_Download_Clicked" Margin="10,10,10,10"/>
+            <Button x:Name="ButtonDB_DellAllItemDBLocal" HorizontalOptions="Center" Text="Dellete all item DBLocal" Clicked="ButtonDB_DellAllItemDBLocal_Clicked" Margin="10,10,10,10"/>
         </StackLayout>
+        <StackLayout Orientation="Horizontal" HorizontalOptions="CenterAndExpand" >
+            <Button x:Name="ButtonDB_DownloadFB" HorizontalOptions="Center" Text="Download all DBFB" Clicked="ButtonALL_DBFB_Download_Clicked" Margin="10,10,10,10"/>
+            <Button x:Name="ButtonDB_DellAllItemDBFB" HorizontalOptions="Center" Text="Dellete all item DBFB" Clicked="ButtonDBFB_DellAllItemDB_Clicked" Margin="10,10,10,10"/>
+        </StackLayout>
+
         <StackLayout Orientation="Horizontal" HorizontalOptions="CenterAndExpand">
             <Picker x:Name="PickerWight" Title="Wight" SelectedIndexChanged="PickerWight_SelectedIndexChanged"/>
             <Picker x:Name="PickerHeight" Title="Hight" SelectedIndexChanged="PickerHeight_SelectedIndexChanged"/>
