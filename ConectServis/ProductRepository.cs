@@ -1,78 +1,128 @@
 ﻿using SQLite;
 using TireWarehouse.SvcDB;
+using System.Linq;
 
 namespace TireWarehouse.ConectServis
 {
     public class ProductRepository
     {
-        private readonly SQLiteConnection _db;
+        private readonly string _dbPath;
 
         public ProductRepository()
         {
-            _db = new SQLiteConnection(DB_Conect.DataBasePath);
-            _db.CreateTable<Product>();
+            _dbPath = DB_Conect.DataBasePath;
         }
 
+        // Метод для получения всех товаров
         public List<Product> GetAll()
         {
-            return _db.Table<Product>().ToList();
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                return db.Table<Product>().ToList();
+            }
         }
 
+        // Метод для добавления товара в базу
         public void AddProduct(Product product)
         {
             product.IsSynced = false;
-            _db.Insert(product);
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                db.Insert(product);
+            }
         }
 
+        // Метод для получения несинхронизированных товаров
         public List<Product> GetUnsyncedProducts()
         {
-            return _db.Table<Product>().Where(p => !p.IsSynced).ToList();
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                return db.Table<Product>().Where(p => !p.IsSynced).ToList();
+            }
         }
 
+        // Метод для пометки товара как синхронизированного
         public void MarkAsSynced(int id)
         {
-            var product = _db.Find<Product>(id);
-            if (product != null)
+            using (var db = new SQLiteConnection(_dbPath))
             {
-                product.IsSynced = true;
-                _db.Update(product);
+                db.CreateTable<Product>();
+                var product = db.Find<Product>(id);
+                if (product != null)
+                {
+                    product.IsSynced = true;
+                    db.Update(product);
+                }
             }
         }
 
+        // Метод для обновления товара в базе
         public void UpdateProduct(Product product)
         {
-            _db.Update(product);
-        }
-
-        public void DeleteProduct(int id)
-        {
-            var product = _db.Find<Product>(id);
-            if (product != null)
+            using (var db = new SQLiteConnection(_dbPath))
             {
-                _db.Delete(product);
+                db.CreateTable<Product>();
+                db.Update(product);
             }
         }
 
+        // Метод для удаления товара по ID
+        public void DeleteProduct(int id)
+        {
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                var product = db.Find<Product>(id);
+                if (product != null)
+                {
+                    db.Delete(product);
+                }
+            }
+        }
+
+        // Проверка, существует ли товар с данным серийным номером
         public bool ExistsBySerialNumber(string serialNumber)
         {
-            return _db.Table<Product>().Any(p => p.SerialNumber == serialNumber);
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                return db.Table<Product>().Any(p => p.SerialNumber == serialNumber);
+            }
         }
 
+        // Получение товара по ID
         public Product? GetById(int id)
         {
-            return _db.Find<Product>(id);
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                return db.Find<Product>(id);
+            }
         }
 
+        // Получение товаров по размеру
         public List<Product> GetProductsBySize(string widthTires, string heightTires, string diametrTires)
         {
-            return _db.Table<Product>()
-                      .Where(p => p.WidthTires == widthTires && p.HeightTires == heightTires && p.DiametrTires == diametrTires)
-                      .ToList();
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                return db.Table<Product>()
+                         .Where(p => p.WidthTires == widthTires && p.HeightTires == heightTires && p.DiametrTires == diametrTires)
+                         .ToList();
+            }
         }
 
+        // Удаление всех товаров
         public void DeleteAllProducts()
         {
-            _db.DeleteAll<Product>();
+            using (var db = new SQLiteConnection(_dbPath))
+            {
+                db.CreateTable<Product>();
+                db.DeleteAll<Product>();
+            }
         }
     }
 }

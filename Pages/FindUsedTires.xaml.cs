@@ -177,4 +177,5 @@ public partial class FindUsedTires : ContentPage
     private string _wigthTires = _weightTire_array[0];
     private string _higthTires = _hightTire_array[0];
     private string _diametrTires = _diametrTire_array[0];
+
 }

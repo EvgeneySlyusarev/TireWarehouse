@@ -1,53 +1,40 @@
 ﻿using System.Text;
 using Newtonsoft.Json;
 using TireWarehouse.SvcDB;
-using System.Text.Json; // Для GetAllProductsAsync
-using System.Net.Http.Json;
 
 namespace TireWarehouse.ConectServis
 {
     public class FirebaseService
     {
         private readonly HttpClient _httpClient;
-        private readonly string _firebaseUrl = "https://tirewarehouse-b5a7e.firebaseio.com";
+        private readonly string _firebaseUrl = "https://tirewarehouse-b5a7e.firebaseio.com/products";
 
         public FirebaseService()
         {
             _httpClient = new HttpClient();
         }
 
-        // Сохраняем продукт
+        // Сохраняем или обновляем продукт по ID
         public async Task SaveProductAsync(Product product)
         {
-            await EnsureProductsFolderExistsAsync();
-
+            string url = $"{_firebaseUrl}/{product.Id}.json";
             string json = JsonConvert.SerializeObject(product);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            string url = $"{_firebaseUrl}/products/{product.Id}.json";
-
             HttpResponseMessage response = await _httpClient.PutAsync(url, content);
-
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to upload: {error}");
+                throw new Exception($"Failed to upload product ID {product.Id}: {error}");
             }
         }
 
         // Получаем все продукты
         public async Task<List<Product>> GetAllProductsAsync()
         {
-            string url = $"{_firebaseUrl}/products.json";
+            string url = $"{_firebaseUrl}.json";
 
             HttpResponseMessage response = await _httpClient.GetAsync(url);
-
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            {
-                // Если папка отсутствует, вернём пустой список
-                return new List<Product>();
-            }
-
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
@@ -56,21 +43,20 @@ namespace TireWarehouse.ConectServis
 
             string json = await response.Content.ReadAsStringAsync();
 
-            if (string.IsNullOrEmpty(json) || json == "null")
+            if (string.IsNullOrWhiteSpace(json) || json == "null")
                 return new List<Product>();
 
-            var productsDictionary = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Product>>(json);
+            var productsDict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Product>>(json);
 
-            return productsDictionary?.Values.ToList() ?? new List<Product>();
+            return productsDict?.Values.ToList() ?? new List<Product>();
         }
 
         // Удаляем все продукты
         public async Task DeleteAllProductsAsync()
         {
-            string url = $"{_firebaseUrl}/products.json";
+            string url = $"{_firebaseUrl}.json";
 
             HttpResponseMessage response = await _httpClient.DeleteAsync(url);
-
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
@@ -78,43 +64,25 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        // Проверить существует ли папка "products"
-        private async Task<bool> ProductsFolderExistsAsync()
+        // Удалить конкретный продукт по ID
+        public async Task DeleteProductByIdAsync(int productId)
         {
-            string url = $"{_firebaseUrl}/products.json";
+            string url = $"{_firebaseUrl}/{productId}.json";
 
-            HttpResponseMessage response = await _httpClient.GetAsync(url);
-
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return false;
-
+            HttpResponseMessage response = await _httpClient.DeleteAsync(url);
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to check products folder: {error}");
+                throw new Exception($"Failed to delete product {productId}: {error}");
             }
-
-            return true;
         }
 
-        // Создать папку "products" если её нет
-        private async Task EnsureProductsFolderExistsAsync()
+        // Проверка существует ли продукт с данным ID
+        public async Task<bool> ProductExistsAsync(int productId)
         {
-            bool exists = await ProductsFolderExistsAsync();
-
-            if (!exists)
-            {
-                // Просто создаём пустой объект products
-                string url = $"{_firebaseUrl}/products.json";
-                var content = new StringContent("{}", Encoding.UTF8, "application/json");
-                HttpResponseMessage response = await _httpClient.PutAsync(url, content);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    string error = await response.Content.ReadAsStringAsync();
-                    throw new Exception($"Failed to create products folder: {error}");
-                }
-            }
+            string url = $"{_firebaseUrl}/{productId}.json";
+            HttpResponseMessage response = await _httpClient.GetAsync(url);
+            return response.IsSuccessStatusCode && response.StatusCode != System.Net.HttpStatusCode.NotFound;
         }
     }
 }
