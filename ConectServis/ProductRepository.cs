@@ -1,6 +1,5 @@
 ﻿using SQLite;
 using TireWarehouse.SvcDB;
-using System.Linq;
 
 namespace TireWarehouse.ConectServis
 {

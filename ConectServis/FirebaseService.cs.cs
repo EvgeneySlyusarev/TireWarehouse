@@ -7,17 +7,21 @@ namespace TireWarehouse.ConectServis
     public class FirebaseService
     {
         private readonly HttpClient _httpClient;
-        private readonly string _firebaseUrl = "https://tirewarehouse-b5a7e.firebaseio.com/products";
+        private readonly string _firebaseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products";
+
 
         public FirebaseService()
         {
             _httpClient = new HttpClient();
         }
 
-        // Сохраняем или обновляем продукт по ID
+        // Сохраняем или обновляем продукт по SerialNumber
         public async Task SaveProductAsync(Product product)
         {
-            string url = $"{_firebaseUrl}/{product.Id}.json";
+            if (string.IsNullOrWhiteSpace(product.SerialNumber))
+                throw new ArgumentException("SerialNumber is required to save product.");
+
+            string url = $"{_firebaseUrl}/{product.SerialNumber}.json";
             string json = JsonConvert.SerializeObject(product);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -25,7 +29,7 @@ namespace TireWarehouse.ConectServis
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to upload product ID {product.Id}: {error}");
+                throw new Exception($"Failed to upload product {product.SerialNumber}: {error}");
             }
         }
 
@@ -33,8 +37,8 @@ namespace TireWarehouse.ConectServis
         public async Task<List<Product>> GetAllProductsAsync()
         {
             string url = $"{_firebaseUrl}.json";
-
             HttpResponseMessage response = await _httpClient.GetAsync(url);
+
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
@@ -47,40 +51,44 @@ namespace TireWarehouse.ConectServis
                 return new List<Product>();
 
             var productsDict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Product>>(json);
-
             return productsDict?.Values.ToList() ?? new List<Product>();
         }
 
-        // Удаляем все продукты
         public async Task DeleteAllProductsAsync()
         {
             string url = $"{_firebaseUrl}.json";
-
             HttpResponseMessage response = await _httpClient.DeleteAsync(url);
+
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to delete products: {error}");
+                throw new Exception($"Failed to delete all products: {error}");
             }
         }
 
-        // Удалить конкретный продукт по ID
-        public async Task DeleteProductByIdAsync(int productId)
+        // Удаляем конкретный продукт по SerialNumber
+        public async Task DeleteProductBySerialNumberAsync(string serialNumber)
         {
-            string url = $"{_firebaseUrl}/{productId}.json";
+            if (string.IsNullOrWhiteSpace(serialNumber))
+                throw new ArgumentException("SerialNumber is required to delete product.");
 
+            string url = $"{_firebaseUrl}/{serialNumber}.json";
             HttpResponseMessage response = await _httpClient.DeleteAsync(url);
+
             if (!response.IsSuccessStatusCode)
             {
                 string error = await response.Content.ReadAsStringAsync();
-                throw new Exception($"Failed to delete product {productId}: {error}");
+                throw new Exception($"Failed to delete product {serialNumber}: {error}");
             }
         }
 
-        // Проверка существует ли продукт с данным ID
-        public async Task<bool> ProductExistsAsync(int productId)
+        // Проверяем существует ли продукт с таким SerialNumber
+        public async Task<bool> ProductExistsAsync(string serialNumber)
         {
-            string url = $"{_firebaseUrl}/{productId}.json";
+            if (string.IsNullOrWhiteSpace(serialNumber))
+                return false;
+
+            string url = $"{_firebaseUrl}/{serialNumber}.json";
             HttpResponseMessage response = await _httpClient.GetAsync(url);
             return response.IsSuccessStatusCode && response.StatusCode != System.Net.HttpStatusCode.NotFound;
         }

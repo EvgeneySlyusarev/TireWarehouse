@@ -1,52 +1,46 @@
-﻿using TireWarehouse.SvcDB;
-
+﻿
 namespace TireWarehouse.ConectServis
 {
-    public class SyncService
+    public class SyncService(ProgressBar progressBar)
     {
-        private readonly ProductRepository _repository;
+        private readonly ProductRepository _repository = new ProductRepository();
         private readonly FirebaseService _firebaseService = new();
-        private static readonly HttpClient HttpClient = new HttpClient();
-        private ProgressBar ProgressBar;
-
-        public SyncService(ProgressBar progressBar)
-        {
-            ProgressBar = progressBar;
-            _repository = new ProductRepository();
-        }
-
-        private List<Product> GetUnsyncedProducts()
-        {
-            return _repository.GetUnsyncedProducts();
-        }
-
-        private void MarkAsSynced(int productId)
-        {
-            _repository.MarkAsSynced(productId);
-        }
+        private static readonly HttpClient HttpClient = new();
+        private ProgressBar ProgressBar = progressBar;
 
         public async Task SynchronizeLocalWithRemoteAsync()
         {
-            // Получаем все данные из Firebase
-            var remoteProducts = await _firebaseService.GetAllProductsAsync();
+            if (!IsConnectedToInternet())
+            {
+                await MainThread.InvokeOnMainThreadAsync(static async () =>
+                {
+                    await Application.Current.MainPage.DisplayAlert("Error", "No internet connection.", "OK");
+                });
+                return;
+            }
 
-            // Получаем все локальные записи
+            var remoteProducts = await _firebaseService.GetAllProductsAsync();
             var localProducts = _repository.GetAll();
 
-            // Создаём словарь по ID из удалённой базы
             var remoteIds = new HashSet<int>(remoteProducts.Select(p => p.Id));
+            int totalSteps = remoteProducts.Count + _repository.GetUnsyncedProducts().Count;
+            int completed = 0;
 
-            // Добавляем в локальную базу только те записи, которых ещё нет
+            // Сохраняем с Firebase → в локальную базу (если ещё нет)
             foreach (var remoteProduct in remoteProducts)
             {
-                if (!string.IsNullOrEmpty(remoteProduct.SerialNumber) && !_repository.ExistsBySerialNumber(remoteProduct.SerialNumber))
+                if (!string.IsNullOrEmpty(remoteProduct.SerialNumber) &&
+                    !_repository.ExistsBySerialNumber(remoteProduct.SerialNumber))
                 {
                     _repository.AddProduct(remoteProduct);
                     _repository.MarkAsSynced(remoteProduct.Id);
                 }
+
+                completed++;
+                UpdateProgressBar(completed, totalSteps);
             }
 
-            // Отправляем в Firebase те локальные записи, которых там нет
+            // Отправляем локальные несинхронизированные записи → в Firebase
             var unsynced = _repository.GetUnsyncedProducts();
             foreach (var product in unsynced)
             {
@@ -56,21 +50,45 @@ namespace TireWarehouse.ConectServis
                 }
 
                 _repository.MarkAsSynced(product.Id);
+                completed++;
+                UpdateProgressBar(completed, totalSteps);
             }
 
-            // Очищаем локальную базу от синхронизированных записей
+            // Удаляем синхронизированные локальные записи
             var synced = _repository.GetAll().Where(p => p.IsSynced).ToList();
             foreach (var product in synced)
             {
                 _repository.DeleteProduct(product.Id);
             }
 
+            UpdateProgressBar(1, 1); // на 100%
             Console.WriteLine("Synchronization complete.");
         }
 
+        private void UpdateProgressBar(int currentStep, int totalSteps)
+        {
+            if (ProgressBar == null || totalSteps == 0)
+                return;
+
+            double progress = (double)currentStep / totalSteps;
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                ProgressBar.Progress = progress;
+            });
+        }
+
+        private bool IsConnectedToInternet()
+        {
+            var current = Connectivity.NetworkAccess;
+            return current == NetworkAccess.Internet;
+        }
 
         public async Task SyncUnsyncedProductsAsync()
         {
+            if (!IsConnectedToInternet())
+                return;
+
             var products = _repository.GetUnsyncedProducts();
 
             foreach (var product in products)

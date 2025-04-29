@@ -8,15 +8,40 @@ namespace TireWarehouse.Pages;
 public partial class FindUsedTires : ContentPage
 {
     public static FindUsedTires? Instance => _instance;
-    public ObservableCollection<Product> _products;
     private static FindUsedTires? _instance = null;
-    private readonly ProductRepository _productRepository = new(); // ? Repository
+
+    public ObservableCollection<Product> _products;
+    private readonly ProductRepository _productRepository = new();
+    private readonly SyncService syncService;
+
+    private static readonly string[] _weightTire_array = new string[]
+    {
+        "205", "215", "225", "235", "245", "255", "265", "275",
+        "285", "295", "305", "315", "385", "425", "435", "445"
+    };
+
+    private static readonly string[] _hightTire_array = new string[]
+    {
+        "45", "50", "55", "60", "65", "70", "75", "80", "90", "00"
+    };
+
+    private static readonly string[] _diametrTire_array = new string[]
+    {
+        "17,5", "19,5", "20", "22,5", "24"
+    };
+
+    private string _wigthTires = _weightTire_array[0];
+    private string _higthTires = _hightTire_array[0];
+    private string _diametrTires = _diametrTire_array[0];
 
     public FindUsedTires()
     {
         InitializeComponent();
+
         Debug.Assert(_instance == null);
         _instance = this;
+
+        syncService = new SyncService(ProgressBarSync);
 
         PickerWight.ItemsSource = _weightTire_array;
         PickerHeight.ItemsSource = _hightTire_array;
@@ -25,8 +50,6 @@ public partial class FindUsedTires : ContentPage
         _products = new ObservableCollection<Product>();
         ProductsCollectionView.ItemsSource = _products;
     }
-
-    // --- PRIVATE METHODS ---------------------------------------------------------
 
     private ObservableCollection<Product> GetFindTiresSizeFromDatabase()
     {
@@ -78,13 +101,17 @@ public partial class FindUsedTires : ContentPage
     {
         if (e.CurrentSelection.FirstOrDefault() is Product product)
         {
-            bool result = await DisplayAlert("Add to basket", $"{product.TitleTires} {product.ModelTires} {product.WidthTires} {product.HeightTires}/{product.DiametrTires} ?", "Yes", "No");
+            bool result = await DisplayAlert("Add to basket",
+                $"{product.TitleTires} {product.ModelTires} {product.WidthTires} {product.HeightTires}/{product.DiametrTires} ?",
+                "Yes", "No");
+
             if (result)
             {
                 TiresForShipment.Instance?.selectedProducts.Add(product);
                 _ = _products.Remove(product);
             }
         }
+
         ((CollectionView)sender).SelectedItem = null;
     }
 
@@ -156,26 +183,18 @@ public partial class FindUsedTires : ContentPage
         }
     }
 
-    // --- FIELDS -------------------------------------------------------------------
-
-    private static readonly string[] _weightTire_array = new string[]
+    private async void OnSyncButtonClicked(object sender, EventArgs e)
     {
-        "205", "215", "225", "235", "245", "255", "265", "275",
-        "285", "295", "305", "315", "385", "425", "435", "445"
-    };
-
-    private static readonly string[] _hightTire_array = new string[]
-    {
-        "45", "50", "55", "60", "65", "70", "75", "80", "90", "00"
-    };
-
-    private static readonly string[] _diametrTire_array = new string[]
-    {
-        "17,5", "19,5", "20", "22,5", "24"
-    };
-
-    private string _wigthTires = _weightTire_array[0];
-    private string _higthTires = _hightTire_array[0];
-    private string _diametrTires = _diametrTire_array[0];
-
+        try
+        {
+            await syncService.SynchronizeLocalWithRemoteAsync();
+            _products = GetAllProductsFromDatabase();
+            ProductsCollectionView.ItemsSource = _products;
+            await DisplayAlert("Sync Complete", "Local and remote data synchronized.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"Synchronization failed: {ex.Message}", "OK");
+        }
+    }
 }

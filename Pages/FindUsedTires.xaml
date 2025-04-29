@@ -8,6 +8,8 @@
             <Button x:Name="ButtonDBLocal_Download" HorizontalOptions="Center" Text="Download all DBLocal" Clicked="ButtonALL_DBLocal_Download_Clicked" Margin="10,10,10,10"/>
             <Button x:Name="ButtonDB_DellAllItemDBLocal" HorizontalOptions="Center" Text="Dellete all item DBLocal" Clicked="ButtonDB_DellAllItemDBLocal_Clicked" Margin="10,10,10,10"/>
         </StackLayout>
+        <Button Text="Sync with Remote DB" Clicked="OnSyncButtonClicked"/>
+        <ProgressBar x:Name="ProgressBarSync" Progress="0" HeightRequest="10" Margin="10" IsVisible="True" />
         <StackLayout Orientation="Horizontal" HorizontalOptions="CenterAndExpand" >
             <Button x:Name="ButtonDB_DownloadFB" HorizontalOptions="Center" Text="Download all DBFB" Clicked="ButtonALL_DBFB_Download_Clicked" Margin="10,10,10,10"/>
             <Button x:Name="ButtonDB_DellAllItemDBFB" HorizontalOptions="Center" Text="Dellete all item DBFB" Clicked="ButtonDBFB_DellAllItemDB_Clicked" Margin="10,10,10,10"/>
