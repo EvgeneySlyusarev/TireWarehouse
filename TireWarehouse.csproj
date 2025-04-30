@@ -70,6 +70,7 @@
 
 	<ItemGroup>
 		<PackageReference Update="Microsoft.Maui" PrivateAssets="all" />
+		<PackageReference Include="CloudinaryDotNet" Version="1.27.5" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="8.0.1" />
 		<PackageReference Include="Firebase.Auth" Version="1.0.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.4" />

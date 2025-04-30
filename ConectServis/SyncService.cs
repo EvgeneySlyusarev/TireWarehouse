@@ -12,11 +12,15 @@ namespace TireWarehouse.ConectServis
         {
             if (!IsConnectedToInternet())
             {
-                await MainThread.InvokeOnMainThreadAsync(static async () =>
+                if (Application.Current?.MainPage != null)
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", "No internet connection.", "OK");
-                });
-                return;
+                    await MainThread.InvokeOnMainThreadAsync(() =>
+                    Application.Current.MainPage.DisplayAlert("Error", "No internet connection.", "OK"));
+                }
+                else
+                {
+                    Console.WriteLine("MainPage is null — UI not initialized yet.");
+                }
             }
 
             var remoteProducts = await _firebaseService.GetAllProductsAsync();
@@ -32,7 +36,7 @@ namespace TireWarehouse.ConectServis
                 if (!string.IsNullOrEmpty(remoteProduct.SerialNumber) &&
                     !_repository.ExistsBySerialNumber(remoteProduct.SerialNumber))
                 {
-                    _repository.AddProduct(remoteProduct);
+                   _ = _repository.AddProductAsync(remoteProduct);
                     _repository.MarkAsSynced(remoteProduct.Id);
                 }
 

@@ -1,6 +1,6 @@
 ﻿using SQLite;
 
-namespace TireWarehouse.SvcDB
+namespace TireWarehouse.ConectServis.DBTables
 {
     public class Product
     {
@@ -13,14 +13,14 @@ namespace TireWarehouse.SvcDB
         public string? WidthTires { get; set; }
         public string? HeightTires { get; set; }
         public string? DiametrTires { get; set; }
-        public string? SerialNumber { get; set; }
+        public string SerialNumber { get; set; } = string.Empty;
         public string? DOT { get; set; }
         public string? ResidualTreadDepth { get; set; }
         public string? ImageTread { get; set; }
         public string? ImageSide { get; set; }
         public string? ImageDOT { get; set; }
         public string? ImageSerialNumber { get; set; }
-        public string? ImageRepeir1 { get; set; }
+        public string? ImageRepair1 { get; set; }
         public string? ImageRepair2 { get; set; }
         public string? ImageRepair3 { get; set; }
         public string? Description { get; set; }
@@ -45,12 +45,12 @@ namespace TireWarehouse.SvcDB
             ImageSide = imageSide;
             ImageDOT = imageDOT;
             ImageSerialNumber = imageSerialNumber;
-            ImageRepeir1 = imageRepeir1;
+            ImageRepair1 = imageRepeir1;
             ImageRepair2 = imageRepair2;
             ImageRepair3 = imageRepair3;
             Description = description;
 
-            IsSynced = false; // по умолчанию объект ещё не синхронизирован
+            IsSynced = false;
         }
 
         public Product()

@@ -1,4 +1,4 @@
-using TireWarehouse.SvcDB;
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -29,8 +29,8 @@ namespace TireWarehouse.Pages
                 PhotoDot.Source = await LoadImageAsync(selectedItem.ImageDOT);
             if (selectedItem.ImageSerialNumber != null)
                 PhotoSerialNumber.Source = await LoadImageAsync(selectedItem.ImageSerialNumber);
-            if (selectedItem.ImageRepeir1 != null)
-                PhotoRepeir1.Source = await LoadImageAsync(selectedItem.ImageRepeir1);
+            if (selectedItem.ImageRepair1 != null)
+                PhotoRepeir1.Source = await LoadImageAsync(selectedItem.ImageRepair1);
             if (selectedItem.ImageRepair2 != null)
                 PhotoRepeir2.Source = await LoadImageAsync(selectedItem.ImageRepair2);
             if (selectedItem.ImageRepair3 != null)

@@ -14,11 +14,14 @@
                 <Image x:Name="LogoImage" Source="@Resources/Drawable/logo_parsing.png" HorizontalOptions="Center" VerticalOptions="FillAndExpand"/>
             </StackLayout>
             <StackLayout Grid.Row="1">
-                <Entry x:Name="EnteryFirstName" Placeholder="FirstName" PropertyChanged="EnteryFirstName_PropertyChanged"/>
-                <Entry x:Name="EnterySecondName" Placeholder="SecondName" PropertyChanged="EnterySecondName_PropertyChanged"/>
-                <Entry x:Name="EnteryLogin" Placeholder="Login@mail" PropertyChanged="EnteryLogin_PropertyChanged"/>
-                <Entry x:Name="EnteryPassword" Placeholder="Password" PropertyChanged="EnteryPassword_PropertyChanged"/>
-                <Entry x:Name="EnteryRepeatPassword" Placeholder="RepeatPassword" PropertyChanged="EnteryRepeatPassword_PropertyChanged"/>
+                <Entry x:Name="EntryFirstName" Placeholder="FirstName" PropertyChanged="EntryFirstName_PropertyChanged"/>
+                <Entry x:Name="EntrySecondName" Placeholder="SecondName" PropertyChanged="EntrySecondName_PropertyChanged"/>
+                <Entry x:Name="EntryCompany" Placeholder="Company" PropertyChanged="EntryCompany_PropertyChanged"/>
+                <Entry x:Name="EntryPhone" Placeholder="Phone" PropertyChanged="EntryPhone_PropertyChanged"/>
+                <Entry x:Name="EntryEmail" Placeholder="Email" PropertyChanged="EntryEmail_PropertyChanged"/>
+                <Entry x:Name="EntryLogin" Placeholder="Login@mail" PropertyChanged="EntryLogin_PropertyChanged"/>
+                <Entry x:Name="EntryPassword" Placeholder="Password" PropertyChanged="EntryPassword_PropertyChanged"/>
+                <Entry x:Name="EntryRepeatPassword" Placeholder="RepeatPassword" PropertyChanged="EntryRepeatPassword_PropertyChanged"/>
             </StackLayout>
             <StackLayout Grid.Row="2" VerticalOptions="CenterAndExpand">
                 <Button x:Name="Registration" Text="Registration" Clicked="Registration_Clicked"/>

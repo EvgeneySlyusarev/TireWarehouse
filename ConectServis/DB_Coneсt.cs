@@ -1,5 +1,5 @@
 ﻿using SQLite;
-using TireWarehouse.SvcDB;
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.ConectServis
 {

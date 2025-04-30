@@ -2,7 +2,7 @@ using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using TireWarehouse.ConectServis;
-using TireWarehouse.SvcDB;
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -16,34 +16,24 @@ namespace TireWarehouse.Pages
 
         private string _firstName = string.Empty;
         private string _secondName = string.Empty;
+        private string _company = string.Empty;
+        private string _phone = string.Empty;
+        private string _email = string.Empty;
         private string _login = string.Empty;
         private string _password = string.Empty;
         private string _repeatPassword = string.Empty;
 
-        private static async Task<bool> UserTableFindAndCreate(string login)
+        private static async Task<bool> UserExistsAsync(string login)
         {
             try
             {
                 string databasePath = DB_Conect.GetDatabasePath();
-                if (!File.Exists(databasePath))
+                return await Task.Run(() =>
                 {
-                    using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath);
-                    _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<User>());
-                }
-
-                using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(databasePath))
-                {
-                    List<SQLiteConnection.ColumnInfo> tableInfo = sQLiteConnectDBTires.GetTableInfo("User");
-                    if (tableInfo.Count == 0)
-                    {
-                        _ = await Task.Run(() => sQLiteConnectDBTires.CreateTable<User>());
-                    }
-
-                    User existingUser = await Task.Run(() =>
-                        sQLiteConnectDBTires.Table<User>().FirstOrDefault(u => u.Login == login));
-
-                    return existingUser != null;
-                }
+                    using var db = new SQLiteConnection(databasePath);
+                    db.CreateTable<User>();
+                    return db.Table<User>().Any(u => u.Login == login);
+                });
             }
             catch (Exception ex)
             {
@@ -56,73 +46,76 @@ namespace TireWarehouse.Pages
         {
             if (!ValidLogin())
             {
-                EnteryLogin.Text = string.Empty;
+                HighlightEntryError(EntryLogin);
                 await DisplayAlert("Error", "Login must be a valid email address", "OK");
                 return;
             }
+
             if (!ValidPassword())
             {
-                EnteryPassword.Text = string.Empty;
+                SetErrorState(EntryPassword, EntryRepeatPassword);
                 await DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
                 return;
             }
-            if (UserIsRegistered())
+
+            if (await UserExistsAsync(_login))
             {
-                EnteryLogin.Text = string.Empty;
+                HighlightEntryError(EntryLogin);
                 await DisplayAlert("Error", "A user with this login exists", "OK");
                 return;
             }
+
+            if (!IsEmailValid(EntryEmail.Text))
+            {
+                HighlightEntryError(EntryEmail);
+                await DisplayAlert("Error", "Email address is not valid", "OK");
+                return;
+            }
+
             await Registration_ClickedAsync();
         }
+
         private async Task Registration_ClickedAsync()
         {
             if (ValidateUserData())
             {
-                if (await UserTableFindAndCreate(_login))
+                if (await UserExistsAsync(_login))
                 {
-                    SetErrorState();
+                    SetErrorState(EntryLogin);
                     await DisplayAlert("Error!", "User with this login already exists.", "Ok");
                 }
                 else
                 {
-                    using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath()))
-                    {
-                        _ = sQLiteConnectDBTires.CreateTable<User>();
-                        User newUser = new User(_firstName, _secondName, _login, _password);
-                        _ = sQLiteConnectDBTires.Insert(newUser);
-                    }
+                    using var db = new SQLiteConnection(DB_Conect.GetDatabasePath());
+                    db.CreateTable<User>();
+                    User newUser = new User(_firstName, _secondName, _company, _phone, _email, _login, _password);
+                    db.Insert(newUser);
 
                     await DisplayAlert("Notification", "Data successfully saved to the database.", "OK");
-                    _ = await Navigation.PopModalAsync();
+                    await Navigation.PopModalAsync();
                 }
             }
             else
             {
-                SetErrorState();
+                SetErrorState(EntryPassword, EntryRepeatPassword);
                 await DisplayAlert("Error!", "Please enter correct details!", "Ok");
             }
         }
 
         private bool ValidLogin()
         {
-            if (!string.IsNullOrEmpty(EnteryLogin.Text))
+            if (!string.IsNullOrWhiteSpace(EntryLogin?.Text))
             {
-                bool isValidEmail = IsEmailValid(EnteryLogin.Text);
+                bool isValidEmail = IsEmailValid(EntryLogin.Text);
                 if (isValidEmail)
                 {
-                    _login = EnteryLogin.Text.ToLower();
+                    _login = EntryLogin.Text.ToLower();
                     return true;
                 }
-                else
-                {
-                    return false;
-                }
             }
-            else
-            {
-                return false;
-            }
+            return false;
         }
+
         private static bool IsEmailValid(string email)
         {
             try
@@ -135,76 +128,131 @@ namespace TireWarehouse.Pages
                 return false;
             }
         }
+
         private bool ValidPassword()
         {
-            if (!string.IsNullOrEmpty(EnteryPassword.Text))
+            if (!string.IsNullOrWhiteSpace(EntryPassword?.Text))
             {
-                if (IsValidInput(EnteryPassword.Text))
+                if (IsValidInput(EntryPassword.Text) && EntryPassword.Text.Length >= 6)
                 {
-                    _password = EnteryPassword.Text;
+                    _password = EntryPassword.Text;
                     return true;
                 }
-                else
-                {
-                    return false;
-                }
             }
-            else
-            {
-                return false;
-            }
+            return false;
         }
-        private bool UserIsRegistered()
-        {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
-            TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
-                                            where item.Login == _login
-                                            select item;
-            return filteredUser.Any();
-        }
+
         private bool ValidateUserData()
         {
-            return _password == _repeatPassword && _firstName != null && _secondName != null && _login != null;
-        }
-        private static bool IsValidInput(string input)
-        {
-            if (input == null)
+            if (string.IsNullOrWhiteSpace(_firstName) ||
+                string.IsNullOrWhiteSpace(_secondName) ||
+                string.IsNullOrWhiteSpace(_company) ||
+                string.IsNullOrWhiteSpace(_phone) ||
+                string.IsNullOrWhiteSpace(_email) ||
+                string.IsNullOrWhiteSpace(_login) ||
+                string.IsNullOrWhiteSpace(_password) ||
+                string.IsNullOrWhiteSpace(_repeatPassword))
             {
                 return false;
             }
+
+            if (!IsNameValid(_firstName) || !IsNameValid(_secondName))
+                return false;
+
+            if (!IsPhoneValid(_phone))
+                return false;
+
+            if (!IsEmailValid(_email))
+                return false;
+
+            if (_password != _repeatPassword)
+                return false;
+
+            if (!IsValidInput(_password))
+                return false;
+
+            return true;
+        }
+
+        private bool IsNameValid(string name)
+        {
+            string pattern = @"^[a-zA-Zà-ÿÀ-ß¸¨\s-]+$";
+            return Regex.IsMatch(name, pattern);
+        }
+
+        private static bool IsValidInput(string input)
+        {
             string pattern = "^[a-zA-Z0-9!@#$%^&*()_+.-]+$";
-            return Regex.IsMatch(input, pattern);
+            return !string.IsNullOrEmpty(input) && Regex.IsMatch(input, pattern);
         }
 
-        private void SetErrorState()
+        private void SetErrorState(params Entry[] entries)
         {
-            //EnteryPassword.BackgroundColor = Color.Red;
-            //EnteryRepeatPassword.BackgroundColor = Color.Red;
-            _password = string.Empty;
-            _repeatPassword = string.Empty;
+            foreach (var entry in entries)
+            {
+                entry.Text = string.Empty;
+                entry.BackgroundColor = Colors.LightPink;
+            }
         }
 
-        private void EnteryFirstName_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        private void EntryFirstName_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            _firstName = EnteryFirstName.Text;
-        }
-        private void EnterySecondName_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            _secondName = EnterySecondName.Text;
-        }
-        private void EnteryLogin_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            _login = EnteryLogin.Text;
-        }
-        private void EnteryPassword_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            _password = EnteryPassword.Text;
-        }
-        private void EnteryRepeatPassword_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            _repeatPassword = EnteryRepeatPassword.Text;
+            _firstName = EntryFirstName.Text ?? string.Empty;
+            EntryFirstName.BackgroundColor = Colors.White;
         }
 
+        private void EntrySecondName_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _secondName = EntrySecondName.Text ?? string.Empty;
+            EntrySecondName.BackgroundColor = Colors.White;
+        }
+
+        private void EntryCompany_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _company = EntryCompany.Text ?? string.Empty;
+            EntryCompany.BackgroundColor = Colors.White;
+        }
+
+        private void EntryPhone_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _phone = EntryPhone.Text ?? string.Empty;
+            EntryPhone.BackgroundColor = Colors.White;
+        }
+
+        private void EntryEmail_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _email = EntryEmail.Text ?? string.Empty;
+            EntryEmail.BackgroundColor = Colors.White;
+        }
+
+        private void EntryLogin_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _login = EntryLogin.Text ?? string.Empty;
+            EntryLogin.BackgroundColor = Colors.White;
+        }
+
+        private void EntryPassword_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _password = EntryPassword.Text ?? string.Empty;
+            EntryPassword.BackgroundColor = Colors.White;
+        }
+
+        private void EntryRepeatPassword_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            _repeatPassword = EntryRepeatPassword.Text ?? string.Empty;
+            EntryRepeatPassword.BackgroundColor = Colors.White;
+        }
+
+        private bool IsPhoneValid(string phone)
+        {
+            string pattern = @"^\+?[0-9]{7,15}$";
+            return Regex.IsMatch(phone, pattern);
+        }
+
+        private void HighlightEntryError(Entry entry)
+        {
+            entry.BackgroundColor = Colors.LightPink;
+        }
 
         protected override bool OnBackButtonPressed()
         {

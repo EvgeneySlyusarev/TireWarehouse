@@ -2,8 +2,7 @@ using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TireWarehouse.ConectServis;
-using TireWarehouse.SvcDB;
-
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -51,8 +50,8 @@ namespace TireWarehouse.Pages
                             _ = DeletingFilesFromMemoryProgramyAsync(product.ImageSerialNumber);
                         if (product.DOT != null)
                             _ = DeletingFilesFromMemoryProgramyAsync(product.DOT);
-                        if (product.ImageRepeir1 != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepeir1);
+                        if (product.ImageRepair1 != null)
+                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair1);
                         if (product.ImageRepair2 != null)
                             _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair2);
                         if (product.ImageRepair3 != null)

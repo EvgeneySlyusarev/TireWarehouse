@@ -2,8 +2,7 @@ using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using TireWarehouse.ConectServis;
-using TireWarehouse.SvcDB;
-
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages
 {

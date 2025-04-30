@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TireWarehouse.ConectServis;
-using TireWarehouse.SvcDB;
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages;
 
@@ -150,7 +150,7 @@ public partial class FindUsedTires : ContentPage
             {
                 if (!_productRepository.ExistsBySerialNumber(product.SerialNumber))
                 {
-                    _productRepository.AddProduct(product);
+                    _ = _productRepository.AddProductAsync(product);
                 }
             }
 

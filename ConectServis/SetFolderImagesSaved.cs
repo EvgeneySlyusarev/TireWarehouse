@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TireWarehouse.ConectServis
+﻿namespace TireWarehouse.ConectServis
 {
     public static class SetFolderImageSaved
     {

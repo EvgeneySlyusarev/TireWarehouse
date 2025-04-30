@@ -1,6 +1,6 @@
 using SQLite;
 using TireWarehouse.ConectServis;
-using TireWarehouse.SvcDB;
+using TireWarehouse.ConectServis.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -72,7 +72,8 @@ namespace TireWarehouse.Pages
                         if (fileBytes != null && fileBytes.Length > 0)
                         {
                             string directory = SetFolderImageSaved.FolderImagePath;
-                            string uniqueFileName = $"photo_{DateTime.Now:yyyyMMddHHmmssfff}.jpeg";
+
+                            string uniqueFileName = $"photo_{DateTime.Now:yyyyMMddHHmmssfff}_{Guid.NewGuid()}.jpeg";
                             string filename = Path.Combine(directory, uniqueFileName);
 
                             File.WriteAllBytes(filename, fileBytes);
@@ -82,10 +83,11 @@ namespace TireWarehouse.Pages
                             button.Source = imageSource;
                         }
                     }
+
                 }
                 catch (Exception ex)
                 {
-                    await DisplayAlert("Фото не сделано", ex.Message, "OK");
+                    await DisplayAlert("Photo not taken", ex.Message, "OK");
                 }
             }
         }
@@ -117,7 +119,7 @@ namespace TireWarehouse.Pages
                     ImageSide = buttonData["ButtonSide"],
                     ImageDOT = buttonData["ButtonDOT"],
                     ImageSerialNumber = buttonData["ButtonSerialNumber"],
-                    ImageRepeir1 = buttonData["ButtonRepeir1"],
+                    ImageRepair1 = buttonData["ButtonRepeir1"],
                     ImageRepair2 = buttonData["ButtonRepeir2"],
                     ImageRepair3 = buttonData["ButtonRepeir3"],
                     IsSynced = false
@@ -127,7 +129,7 @@ namespace TireWarehouse.Pages
 
                 if (!repository.ExistsBySerialNumber(newItem.SerialNumber))
                 {
-                    repository.AddProduct(newItem);
+                    _ = repository.AddProductAsync(newItem);
                     _ = DisplayAlert("Notification", "Product saved successfully.", "OK");
                 }
                 else
