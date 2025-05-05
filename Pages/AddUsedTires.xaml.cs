@@ -1,6 +1,6 @@
 using SQLite;
-using TireWarehouse.ConectServis;
 using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.ConectServis;
 
 namespace TireWarehouse.Pages
 {
@@ -103,27 +103,20 @@ namespace TireWarehouse.Pages
         {
             try
             {
-                Product newItem = new()
-                {
-                    TitleTires = EnteryTitle.Text,
-                    ModelTires = EnteryModel.Text,
-                    PriseUsedTires = Convert.ToDecimal(EnteryPrice.Text),
-                    WidthTires = _wigthTires,
-                    HeightTires = _higthTires,
-                    DiametrTires = _diametrTires,
-                    SerialNumber = EnterySerialNumber.Text,
-                    DOT = EnteryDOT.Text,
-                    ResidualTreadDepth = EnteryResidualTreadDepth.Text,
-                    Description = EditorDescription.Text,
-                    ImageTread = buttonData["ButtonTread"],
-                    ImageSide = buttonData["ButtonSide"],
-                    ImageDOT = buttonData["ButtonDOT"],
-                    ImageSerialNumber = buttonData["ButtonSerialNumber"],
-                    ImageRepair1 = buttonData["ButtonRepeir1"],
-                    ImageRepair2 = buttonData["ButtonRepeir2"],
-                    ImageRepair3 = buttonData["ButtonRepeir3"],
-                    IsSynced = false
-                };
+            Product newItem = new ProductBuilder()
+            .SetTitle(EnteryTitle.Text)
+            .SetModel(EnteryModel.Text)
+            .SetPrice(decimal.Parse(EnteryPrice.Text))
+            .SetSize(_wigthTires, _higthTires, _diametrTires)
+            .SetSerialNumber(EnterySerialNumber.Text)
+            .SetDOT(EnteryDOT.Text)
+            .SetResidualTreadDepth(EnteryResidualTreadDepth.Text)
+            .SetDescription(EditorDescription.Text)
+            .SetImages(buttonData)
+            .SetIsSynced(false)
+            .Build();
+
+
 
                 ProductRepository repository = new();
 

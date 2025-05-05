@@ -151,7 +151,6 @@ namespace TireWarehouse.ConectServis
         {
             try
             {
-                // 1. Получаем локальный продукт по ID
                 var localProduct = GetById(productId);
 
                 if (localProduct == null)
@@ -160,23 +159,19 @@ namespace TireWarehouse.ConectServis
                     return;
                 }
 
-                // 2. Проверяем наличие этого продукта на сервере (по серийному номеру)
                 bool productExistsOnServer = await CheckProductExistsOnServerAsync(localProduct.SerialNumber);
 
                 if (productExistsOnServer)
                 {
-                    // 3. Продукт найден на сервере, помечаем его как синхронизированный
                     MarkAsSynced(localProduct.Id);
                     Console.WriteLine($"Product with serial number {localProduct.SerialNumber} is already synced.");
                 }
                 else
                 {
-                    // 4. Продукт не найден на сервере, добавляем его в удаленную базу
                     bool success = await UploadProductToServerAsync(localProduct);
 
                     if (success)
                     {
-                        // Если продукт успешно добавлен на сервер, помечаем его как синхронизированный
                         MarkAsSynced(localProduct.Id);
                         Console.WriteLine($"Successfully added product with serial number {localProduct.SerialNumber} to the server.");
                     }
@@ -192,24 +187,8 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        private async Task<bool> CheckProductExistsOnServerAsync(string serialNumber)
-        {
-            // Здесь нужно сделать запрос к серверу для проверки существования продукта по серийному номеру
-            // Например, можно выполнить HTTP GET запрос, который возвращает true или false в зависимости от наличия продукта на сервере
-            return await Task.FromResult(false);  // Просто для примера, всегда возвращаем false
-        }
-
-        private async Task<bool> UploadProductToServerAsync(Product product)
-        {
-            // Загружаем продукт на сервер
-            // Здесь можно реализовать логику для отправки данных о продукте на сервер (например, через POST запрос)
-            return await Task.FromResult(true);  // Просто для примера, всегда возвращаем true
-        }
-
-        // Загрузка изображения в облако
         private async Task<string> UploadImageToCloudAsync(string imagePath)
         {
-            // Здесь ты можешь использовать Cloudinary или другую службу
             try
             {
                 var cloudinaryService = new CloudinaryService();
@@ -222,5 +201,44 @@ namespace TireWarehouse.ConectServis
                 return string.Empty;
             }
         }
+
+        private async Task<bool> CheckProductExistsOnServerAsync(string serialNumber)
+        {
+            using (var client = new HttpClient())
+            {
+                string firebaseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products.json";
+                string query = $"orderBy=\"SerialNumber\"&equalTo=\"{serialNumber}\"";
+
+                var response = await client.GetAsync($"{firebaseUrl}?{query}");
+                if (!response.IsSuccessStatusCode)
+                    return false;
+
+                string result = await response.Content.ReadAsStringAsync();
+                return result != "null" && result.Length > 2;
+            }
+        }
+
+        private async Task<bool> UploadProductToServerAsync(Product product)
+        {
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    string firebaseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products.json";
+                    string json = JsonConvert.SerializeObject(product);
+                    var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                    var response = await client.PostAsync(firebaseUrl, content);
+                    return response.IsSuccessStatusCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error uploading product: {ex.Message}");
+                return false;
+            }
+        }
+
+
     }
 }
