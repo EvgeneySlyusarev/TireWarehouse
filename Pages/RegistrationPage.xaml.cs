@@ -2,7 +2,7 @@ using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using TireWarehouse.ConectServis;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -88,8 +88,12 @@ namespace TireWarehouse.Pages
                 {
                     using var db = new SQLiteConnection(DB_Conect.GetDatabasePath());
                     db.CreateTable<User>();
-                    User newUser = new User(_firstName, _secondName, _company, _phone, _email, _login, _password);
+                    string _companyId = GetOrCreateCompanyId(_company, db);
+                    string hashedPassword = PasswordHasher.HashPassword(_password);
+                    User newUser = new(_companyId, _firstName, _secondName, _company, _phone, _email, _login, hashedPassword);
                     db.Insert(newUser);
+
+                    UserSessionService.SaveUserSession(newUser.UserId, newUser.CompanyId);
 
                     await DisplayAlert("Notification", "Data successfully saved to the database.", "OK");
                     await Navigation.PopModalAsync();
@@ -101,6 +105,23 @@ namespace TireWarehouse.Pages
                 await DisplayAlert("Error!", "Please enter correct details!", "Ok");
             }
         }
+
+        private string GetOrCreateCompanyId(string companyName, SQLiteConnection db)
+        {
+            // ѕытаемс€ найти компанию по названию
+            var existingUser = db.Table<User>()
+                                 .FirstOrDefault(u => u.Company == companyName);
+
+            if (existingUser != null)
+            {
+                //  омпани€ уже есть Ч возвращаем еЄ CompanyId
+                return existingUser.CompanyId;
+            }
+
+            // »наче Ч создаЄм новую
+            return Guid.NewGuid().ToString();
+        }
+
 
         private bool ValidLogin()
         {
@@ -249,7 +270,7 @@ namespace TireWarehouse.Pages
             return Regex.IsMatch(phone, pattern);
         }
 
-        private void HighlightEntryError(Entry entry)
+        private static void HighlightEntryError(Entry entry)
         {
             entry.BackgroundColor = Colors.LightPink;
         }

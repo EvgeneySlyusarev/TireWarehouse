@@ -2,7 +2,7 @@ using SQLite;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TireWarehouse.ConectServis;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -31,55 +31,84 @@ namespace TireWarehouse.Pages
 
             }
         }
-        private void ShipmentSelectedItemsFromDB_Clicked(object sender, EventArgs e)
+        private async void ShipmentSelectedItemsFromDB_Clicked(object sender, EventArgs e)
         {
-            using SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath());
             try
             {
+                var db = new SQLiteAsyncConnection(DB_Conect.GetDatabasePath());
+                var firebaseService = new FirebaseService(); // Создай этот сервис, если ещё нет
+                var cloudinaryService = new CloudinaryService();
+
                 foreach (Product product in selectedProducts)
                 {
-                    sQLiteConnectDBTires.BeginTransaction();
-
-                    try
+                    // 1. Удалить из Firebase
+                    if (!string.IsNullOrWhiteSpace(product.FirebaseKey))
                     {
-                        if (product.ImageTread != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageTread);
-                        if (product.ImageSide != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageSide);
-                        if (product.ImageSerialNumber != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageSerialNumber);
-                        if (product.DOT != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.DOT);
-                        if (product.ImageRepair1 != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair1);
-                        if (product.ImageRepair2 != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair2);
-                        if (product.ImageRepair3 != null)
-                            _ = DeletingFilesFromMemoryProgramyAsync(product.ImageRepair3);
-
-                        _ = sQLiteConnectDBTires.Delete<Product>(product.Id);
-
-                        sQLiteConnectDBTires.Commit();
+                        try
+                        {
+                            await FirebaseService.DeleteProductAsync(product.FirebaseKey);
+                            Console.WriteLine($"Deleted from Firebase: {product.FirebaseKey}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error deleting from Firebase: {ex.Message}");
+                        }
                     }
-                    catch (Exception)
+
+                    // 2. Удалить изображения из Cloudinary
+                    if (product.CloudinaryIds is { Count: > 0 })
                     {
-                        sQLiteConnectDBTires.Rollback();
-                        throw;
+                        foreach (var (key, publicId) in product.CloudinaryIds)
+                        {
+                            if (!string.IsNullOrWhiteSpace(publicId))
+                            {
+                                try
+                                {
+                                    bool deleted = await cloudinaryService.DeleteImageAsync(publicId);
+                                    Console.WriteLine($"Deleted Cloudinary [{key}] = {deleted}");
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Error deleting Cloudinary [{key}]: {ex.Message}");
+                                }
+                            }
+                        }
                     }
+
+                    // 3. Удалить локальные изображения (если есть)
+                    var imagePaths = new[]
+                    {
+                product.ImageTread,
+                product.ImageSide,
+                product.ImageDOT,
+                product.ImageSerialNumber,
+                product.ImageRepair1,
+                product.ImageRepair2,
+                product.ImageRepair3
+            };
+
+                    foreach (var path in imagePaths)
+                    {
+                        if (!string.IsNullOrWhiteSpace(path))
+                        {
+                            await DeletingFilesFromMemoryProgramyAsync(path);
+                        }
+                    }
+
+                    // 4. Удалить из SQLite
+                    await db.DeleteAsync(product);
                 }
 
                 selectedProducts.Clear();
-                _ = DisplayAlert("Notification", "Shipped!", "OK");
+                await DisplayAlert("Notification", "Shipped and deleted!", "OK");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error: {ex.Message}");
-            }
-            finally
-            {
-                sQLiteConnectDBTires.Close();
+                Console.WriteLine($"Error during shipment deletion: {ex.Message}");
+                await DisplayAlert("Error", "Something went wrong during shipment deletion.", "OK");
             }
         }
+
         private async Task DeletingFilesFromMemoryProgramyAsync(string filePathToDelete)
         {
             // Проверка и запрос разрешения на чтение из внешнего хранилища

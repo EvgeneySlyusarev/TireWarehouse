@@ -1,6 +1,6 @@
 using SQLite;
-using TireWarehouse.ConectServis.DBTables;
 using TireWarehouse.ConectServis;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -99,48 +99,72 @@ namespace TireWarehouse.Pages
             return !string.IsNullOrEmpty(result);
         }
 
-        private void BD_AddItem()
+        private async void BD_AddItem()
         {
             try
             {
-            Product newItem = new ProductBuilder()
-            .SetTitle(EnteryTitle.Text)
-            .SetModel(EnteryModel.Text)
-            .SetPrice(decimal.Parse(EnteryPrice.Text))
-            .SetSize(_wigthTires, _higthTires, _diametrTires)
-            .SetSerialNumber(EnterySerialNumber.Text)
-            .SetDOT(EnteryDOT.Text)
-            .SetResidualTreadDepth(EnteryResidualTreadDepth.Text)
-            .SetDescription(EditorDescription.Text)
-            .SetImages(buttonData)
-            .SetIsSynced(false)
-            .Build();
+                CloudinaryService cloudinaryService = new();
+                Dictionary<string, string> imageUrls = new(); 
+                Dictionary<string, string> cloudinaryIds = new();
 
+                foreach (var entry in buttonData)
+                {
+                    string imageTag = entry.Key;
+                    string localPath = entry.Value;
 
+                    if (!File.Exists(localPath))
+                        continue;
+
+                    try
+                    {
+                        var uploadResult = await cloudinaryService.UploadImageAsync(localPath);
+                        imageUrls[imageTag] = uploadResult.SecureUrl;
+                        cloudinaryIds[imageTag] = uploadResult.PublicId;
+                    }
+                    catch (Exception ex)
+                    {
+                        await DisplayAlert("Upload Error", $"Failed to upload image for {imageTag}: {ex.Message}", "OK");
+                        return;
+                    }
+                }
+
+                Product newItem = new ProductBuilder()
+                    .SetTitle(EnteryTitle.Text)
+                    .SetModel(EnteryModel.Text)
+                    .SetPrice(decimal.Parse(EnteryPrice.Text))
+                    .SetSize(_wigthTires, _higthTires, _diametrTires)
+                    .SetSerialNumber(EnterySerialNumber.Text)
+                    .SetDOT(EnteryDOT.Text)
+                    .SetResidualTreadDepth(EnteryResidualTreadDepth.Text)
+                    .SetDescription(EditorDescription.Text)
+                    .SetImages(imageUrls) 
+                    .SetCloudinaryIds(cloudinaryIds) 
+                    .SetIsSynced(false)
+                    .Build();
 
                 ProductRepository repository = new();
 
                 if (!repository.ExistsBySerialNumber(newItem.SerialNumber))
                 {
-                    _ = repository.AddProductAsync(newItem);
-                    _ = DisplayAlert("Notification", "Product saved successfully.", "OK");
+                    await repository.AddProductAsync(newItem);
+                    await DisplayAlert("Notification", "Product saved successfully.", "OK");
                 }
                 else
                 {
-                    _ = DisplayAlert("Duplicate", "Product with this serial number already exists.", "OK");
+                    await DisplayAlert("Duplicate", "Product with this serial number already exists.", "OK");
                 }
             }
             catch (Exception ex)
             {
-                _ = DisplayAlert("Error", $"Failed to save: {ex.Message}", "OK");
+                await DisplayAlert("Error", $"Failed to save: {ex.Message}", "OK");
             }
         }
+
 
         private void Save_Clicked(object sender, EventArgs e)
         {
             BD_AddItem();
 
-            // Очистка полей
             EnteryTitle.Text = string.Empty;
             EnteryModel.Text = string.Empty;
             EnteryPrice.Text = string.Empty;
@@ -162,6 +186,7 @@ namespace TireWarehouse.Pages
         }
 
         private readonly Dictionary<string, string> buttonData;
+        public Dictionary<string, string> CloudinaryIds { get; set; } = [];
 
         private readonly string[] _weightTire_array = new string[]
         {

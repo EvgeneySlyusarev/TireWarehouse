@@ -1,7 +1,7 @@
 using CommunityToolkit.Maui.Storage;
 using SQLite;
 using TireWarehouse.ConectServis;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {

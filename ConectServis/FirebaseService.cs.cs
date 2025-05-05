@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using Newtonsoft.Json;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.ConectServis
 {
@@ -15,7 +15,6 @@ namespace TireWarehouse.ConectServis
             _httpClient = new HttpClient();
         }
 
-        // Сохраняем или обновляем продукт по SerialNumber
         public async Task SaveProductAsync(Product product)
         {
             if (string.IsNullOrWhiteSpace(product.SerialNumber))
@@ -33,7 +32,6 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        // Получаем все продукты
         public async Task<List<Product>> GetAllProductsAsync()
         {
             string url = $"{_firebaseUrl}.json";
@@ -66,7 +64,6 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        // Удаляем конкретный продукт по SerialNumber
         public async Task DeleteProductBySerialNumberAsync(string serialNumber)
         {
             if (string.IsNullOrWhiteSpace(serialNumber))
@@ -92,5 +89,17 @@ namespace TireWarehouse.ConectServis
             HttpResponseMessage response = await _httpClient.GetAsync(url);
             return response.IsSuccessStatusCode && response.StatusCode != System.Net.HttpStatusCode.NotFound;
         }
+
+        public static async Task DeleteProductAsync(string firebaseKey)
+        {
+            if (string.IsNullOrWhiteSpace(firebaseKey)) return;
+
+            var firebaseUrl = $"https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products/{firebaseKey}.json";
+            using var client = new HttpClient();
+            var response = await client.DeleteAsync(firebaseUrl);
+            if (!response.IsSuccessStatusCode)
+                throw new Exception($"Firebase delete failed: {response.ReasonPhrase}");
+        }
+
     }
 }

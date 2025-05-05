@@ -1,4 +1,4 @@
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -16,58 +16,45 @@ namespace TireWarehouse.Pages
         protected override void OnAppearing()
         {
             base.OnAppearing();
-            _ = LoadImagesAsync(_selectedItem);
+            _ = LoadImagesAsync();
         }
 
-        public async Task LoadImagesAsync(Product selectedItem)
+        private async Task LoadImagesAsync()
         {
-            if (selectedItem.ImageTread != null)
-                PhotoTread.Source = await LoadImageAsync(selectedItem.ImageTread);
-            if(selectedItem.ImageSide != null)
-                PhotoSide.Source = await LoadImageAsync(selectedItem.ImageSide);
-            if(selectedItem.ImageDOT != null)
-                PhotoDot.Source = await LoadImageAsync(selectedItem.ImageDOT);
-            if (selectedItem.ImageSerialNumber != null)
-                PhotoSerialNumber.Source = await LoadImageAsync(selectedItem.ImageSerialNumber);
-            if (selectedItem.ImageRepair1 != null)
-                PhotoRepeir1.Source = await LoadImageAsync(selectedItem.ImageRepair1);
-            if (selectedItem.ImageRepair2 != null)
-                PhotoRepeir2.Source = await LoadImageAsync(selectedItem.ImageRepair2);
-            if (selectedItem.ImageRepair3 != null)
-                PhotoRepeir3.Source = await LoadImageAsync(selectedItem.ImageRepair3);
+            PhotoTread.Source = await TryLoad(_selectedItem.ImageTread);
+            PhotoSide.Source = await TryLoad(_selectedItem.ImageSide);
+            PhotoDot.Source = await TryLoad(_selectedItem.ImageDOT);
+            PhotoSerialNumber.Source = await TryLoad(_selectedItem.ImageSerialNumber);
+            PhotoRepeir1.Source = await TryLoad(_selectedItem.ImageRepair1);
+            PhotoRepeir2.Source = await TryLoad(_selectedItem.ImageRepair2);
+            PhotoRepeir3.Source = await TryLoad(_selectedItem.ImageRepair3);
         }
 
-        private async Task<ImageSource?> LoadImageAsync(string imagePath)
+        private static async Task<ImageSource?> TryLoad(string? path)
         {
-            if (string.IsNullOrWhiteSpace(imagePath))
-            {
+            if (string.IsNullOrWhiteSpace(path))
                 return null;
-            }
 
             try
             {
-                byte[] imageBytes = await Task.Run(() =>
+                if (Uri.IsWellFormedUriString(path, UriKind.Absolute))
                 {
-                    if (File.Exists(imagePath))
-                    {
-                        return File.ReadAllBytes(imagePath);
-                    }
-                    return null;
-                });
-
-                if (imageBytes != null)
-                {
-                    return ImageSource.FromStream(() => new MemoryStream(imageBytes));
+                    // URL (например, Cloudinary)
+                    return ImageSource.FromUri(new Uri(path));
                 }
-
-                return null;
+                else if (File.Exists(path))
+                {
+                    // Локальный файл
+                    byte[] bytes = await Task.Run(() => File.ReadAllBytes(path));
+                    return ImageSource.FromStream(() => new MemoryStream(bytes));
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception: {ex.Message}");
-                return null;
+                Console.WriteLine($"Ошибка загрузки изображения: {ex.Message}");
             }
+
+            return null;
         }
     }
-
 }

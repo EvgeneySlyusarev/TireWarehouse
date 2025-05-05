@@ -2,7 +2,7 @@ using SQLite;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using TireWarehouse.ConectServis;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
 
 namespace TireWarehouse.Pages
 {
@@ -81,29 +81,35 @@ namespace TireWarehouse.Pages
         }
         private bool IsUserAuthenticated()
         {
-            using (SQLiteConnection sQLiteConnectDBTires = new SQLiteConnection(DB_Conect.GetDatabasePath()))
+            using var db = new SQLiteConnection(DB_Conect.GetDatabasePath());
+
+            // Приводим логин к нижнему регистру один раз
+            var loweredLogin = _login.ToLower();
+
+            // Получаем всех пользователей и фильтруем их в памяти (если нужна нечувствительность к регистру)
+            var user = db.Table<User>().ToList()
+                .FirstOrDefault(u => u.Login != null && u.Login.ToLower() == loweredLogin);
+
+            if (user != null && !string.IsNullOrEmpty(user.Password) && PasswordHasher.VerifyPassword(_password, user.Password))
             {
-                TableQuery<User> filteredUser = from item in sQLiteConnectDBTires.Table<User>()
-                                                where item.Login == _login && item.Password == _password
-                                                select item;
+                CurrentUser.Instance.Id = user.Id;
+                CurrentUser.Instance.Name = user.Name ?? string.Empty;
+                CurrentUser.Instance.LastName = user.LastName ?? string.Empty;
+                CurrentUser.Instance.Login = user.Login ?? string.Empty;
+                CurrentUser.Instance.Password = user.Password;
+                CurrentUser.Instance.CompanyId = user.CompanyId;
+                CurrentUser.Instance.Email = user.Email ?? string.Empty;
 
-                if (filteredUser.Any())
-                {
-                    User user = filteredUser.First();
-                    CurrentUser.Instance.Id = user.Id;
-                    CurrentUser.Instance.Name = user.Name;
-                    CurrentUser.Instance.LastName = user.LastName;
-                    CurrentUser.Instance.Login = user.Login;
-                    CurrentUser.Instance.Password = user.Password;
-
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                return true;
             }
+
+            return false;
         }
+
+
+
+
+
 
         private static bool IsValidInput(string input)
         {
@@ -118,7 +124,7 @@ namespace TireWarehouse.Pages
         {
             try
             {
-                MailAddress mailAddress = new MailAddress(email);
+                MailAddress mailAddress = new(email);
                 return true;
             }
             catch (FormatException)
@@ -160,23 +166,41 @@ namespace TireWarehouse.Pages
         }
         private async void OnBackButtonPressedEventHandler()
         {
+            // Проверка на пустые поля
+            if (string.IsNullOrWhiteSpace(_login))
+            {
+                await DisplayAlert("Error", "Login cannot be empty", "OK");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_password))
+            {
+                await DisplayAlert("Error", "Password cannot be empty", "OK");
+                return;
+            }
+
+            // Проверка валидности логина и пароля
             if (!ValidLogin())
             {
                 EnteryLogin.Text = null;
                 await DisplayAlert("Error", "Login must be a valid email address", "OK");
                 return;
             }
+
             if (!ValidPassword())
             {
                 EnteryPassword.Text = null;
-                await DisplayAlert("Error", "Please enter your password correctly (a-zA-Z0-9!@#$%^&*()_+])", "OK");
+                await DisplayAlert("Error", "Password must meet the required criteria (a-zA-Z0-9!@#$%^&*()_+])", "OK");
                 return;
             }
+
+            // Проверка аутентификации пользователя
             if (!IsUserAuthenticated())
             {
                 await DisplayAlert("Error", "The user does not exist or the username and password are incorrect.", "OK");
                 return;
             }
         }
-    }    
+
+    }
 }

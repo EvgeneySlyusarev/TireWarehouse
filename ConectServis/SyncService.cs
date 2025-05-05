@@ -1,5 +1,4 @@
-﻿
-namespace TireWarehouse.ConectServis
+﻿namespace TireWarehouse.ConectServis
 {
     public class SyncService(ProgressBar progressBar)
     {

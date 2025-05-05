@@ -1,8 +1,9 @@
-﻿namespace TireWarehouse.ConectServis.DBTables
+﻿namespace TireWarehouse.DBTables
 {
     public class ProductBuilder
     {
         private readonly Product _product;
+        private Dictionary<string, string> CloudinaryIds { get; set; } = new();
 
         public ProductBuilder()
         {
@@ -80,7 +81,15 @@
         public Product Build()
         {
             _product.LastUpdated = DateTime.UtcNow;
+            _product.CloudinaryIds = CloudinaryIds;
             return _product;
         }
+
+        public ProductBuilder SetCloudinaryIds(Dictionary<string, string> cloudinaryIds)
+        {
+            CloudinaryIds = cloudinaryIds;
+            return this;
+        }
+
     }
 }

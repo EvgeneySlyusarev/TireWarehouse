@@ -1,9 +1,8 @@
 ﻿using SQLite;
-using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
 using Newtonsoft.Json;
-using TireWarehouse.ConectServis.DBTables;
+using TireWarehouse.DBTables;
+using TireWarehouse.DBTables.DataTransferObject;
 
 namespace TireWarehouse.ConectServis
 {
@@ -31,23 +30,22 @@ namespace TireWarehouse.ConectServis
             {
                 if (!string.IsNullOrEmpty(product.ImageTread))
                 {
-                    string cloudUrl = await UploadImageToCloudAsync(product.ImageTread);
+                    var (cloudUrl, publicId) = await UploadImageToCloudAsync(product.ImageTread);
                     product.ImageTread = cloudUrl;
                 }
 
                 // Добавляем продукт в локальную базу
                 product.IsSynced = false;
-                using (var db = new SQLiteConnection(_dbPath))
-                {
-                    db.CreateTable<Product>();
-                    db.Insert(product);
-                }
+                using var db = new SQLiteConnection(_dbPath);
+                db.CreateTable<Product>();
+                db.Insert(product);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error adding product: {ex.Message}");
             }
         }
+
 
         public List<Product> GetUnsyncedProducts()
         {
@@ -78,7 +76,7 @@ namespace TireWarehouse.ConectServis
             {
                 if (!string.IsNullOrEmpty(product.ImageTread))
                 {
-                    string cloudUrl = await UploadImageToCloudAsync(product.ImageTread);
+                    var (cloudUrl, publicId) = await UploadImageToCloudAsync(product.ImageTread);
                     product.ImageTread = cloudUrl;
                 }
 
@@ -187,18 +185,18 @@ namespace TireWarehouse.ConectServis
             }
         }
 
-        private async Task<string> UploadImageToCloudAsync(string imagePath)
+        private async Task<(string SecureUrl, string PublicId)> UploadImageToCloudAsync(string imagePath)
         {
             try
             {
                 var cloudinaryService = new CloudinaryService();
-                string cloudUrl = await cloudinaryService.UploadImageAsync(imagePath);
-                return cloudUrl;
+                var result = await cloudinaryService.UploadImageAsync(imagePath);
+                return (result.SecureUrl, result.PublicId);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error uploading image: {ex.Message}");
-                return string.Empty;
+                return (string.Empty, string.Empty);
             }
         }
 
@@ -222,15 +220,32 @@ namespace TireWarehouse.ConectServis
         {
             try
             {
-                using (var client = new HttpClient())
+                var firebaseProduct = new ProductFirebaseDto
                 {
-                    string firebaseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products.json";
-                    string json = JsonConvert.SerializeObject(product);
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
+                    TitleTires = product.TitleTires,
+                    ModelTires = product.ModelTires,
+                    WidthTires = product.WidthTires,
+                    HeightTires = product.HeightTires,
+                    DiametrTires = product.DiametrTires,
+                    SerialNumber = product.SerialNumber,
+                    DOT = product.DOT,
+                    Description = product.Description,
+                    UserId = product.UserId,
+                    CompanyId = product.CompanyId,
+                    ImageTread = product.ImageTread
+                };
 
-                    var response = await client.PostAsync(firebaseUrl, content);
-                    return response.IsSuccessStatusCode;
-                }
+                using var client = new HttpClient();
+                string firebaseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products.json";
+                string json = JsonConvert.SerializeObject(firebaseProduct);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await client.PostAsync(firebaseUrl, content);
+
+                string result = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Firebase response: {result}");
+
+                return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
             {
@@ -238,6 +253,68 @@ namespace TireWarehouse.ConectServis
                 return false;
             }
         }
+
+        public async Task<bool> DeleteProductFromServerAsync(string serialNumber)
+        {
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    string baseUrl = "https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products.json";
+                    string query = $"orderBy=\"SerialNumber\"&equalTo=\"{serialNumber}\"";
+                    var response = await client.GetAsync($"{baseUrl}?{query}");
+
+                    if (!response.IsSuccessStatusCode) return false;
+
+                    string json = await response.Content.ReadAsStringAsync();
+                    if (json == "null") return true;
+
+                    var dict = JsonConvert.DeserializeObject<Dictionary<string, Product>>(json);
+                    if (dict == null) return false;
+
+                    foreach (var key in dict.Keys)
+                    {
+                        var deleteUrl = $"https://tirewarehouse-b5a7e-default-rtdb.europe-west1.firebasedatabase.app/products/{key}.json";
+                        var deleteResponse = await client.DeleteAsync(deleteUrl);
+                        if (!deleteResponse.IsSuccessStatusCode)
+                        {
+                            Console.WriteLine($"Failed to delete product {serialNumber} with key {key}.");
+                        }
+                    }
+
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error deleting product from Firebase: {ex.Message}");
+                return false;
+            }
+        }
+        public static async Task DeleteProductImagesFromCloudAsync(Product product)
+        {
+            if (product.CloudinaryIds == null || product.CloudinaryIds.Count == 0)
+                return;
+
+            var cloudinaryService = new CloudinaryService();
+
+            foreach (var (key, publicId) in product.CloudinaryIds)
+            {
+                if (!string.IsNullOrWhiteSpace(publicId))
+                {
+                    try
+                    {
+                        bool success = await cloudinaryService.DeleteImageAsync(publicId);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deleting image [{key}] from Cloudinary: {ex.Message}");
+                    }
+                }
+            }
+        }
+
+
 
 
     }

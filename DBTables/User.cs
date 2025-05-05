@@ -1,12 +1,14 @@
 ﻿using SQLite;
 
-namespace TireWarehouse.ConectServis.DBTables
+namespace TireWarehouse.DBTables
 {
     public class User
     {
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
-        public string CompanyId { get; set; }
+
+        public string UserId { get; set; } = string.Empty;
+        public string CompanyId { get; set; } = string.Empty;
         public string? Name { get; set; }
         public string? LastName { get; set; }
         public string? Company { get; set; }
@@ -15,7 +17,7 @@ namespace TireWarehouse.ConectServis.DBTables
         public string? Login { get; set; }
         public string? Password { get; set; }
 
-        public User(string name, string lastName, string company, string phone, string email, string login, string pasword)
+        public User(string _companyId, string name, string lastName, string company, string phone, string email, string login, string pasword)
         {
             Name = name;
             LastName = lastName;
@@ -24,10 +26,12 @@ namespace TireWarehouse.ConectServis.DBTables
             Email = email;
             Login = login;
             Password = pasword;
+            CompanyId = _companyId;
+            UserId = Guid.NewGuid().ToString();
         }
         public User()
         {
-            
+
         }
     }
 }
